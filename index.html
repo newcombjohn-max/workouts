@@ -305,6 +305,9 @@ body.has-talk main{padding-bottom:230px}
 .voiceswitch input{width:24px;height:24px;accent-color:var(--accent)}
 .empty{border:1px dashed var(--line);border-radius:var(--r-md);padding:20px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center}
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+#troublebar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:45;background:var(--surface2);color:var(--fg);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r-sm);padding:10px 40px 10px 12px;font-size:14px;line-height:1.45;box-shadow:0 8px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}
+#troublebar[hidden]{display:none} #troublebar.bug{border-left-color:var(--bad)} #troublebar .tbx{position:absolute;top:6px;right:6px;padding:2px 8px}
+.tbb{display:flex;gap:8px;flex-wrap:wrap} .tbb a.ghost{display:inline-block;text-decoration:none}
 </style>
 
 <header class="top"><div class="wrap">
@@ -667,9 +670,10 @@ const LEGEND = [
   ["K","Working Set","Anything white without a color is a standard working set. Leave about 1 rep in reserve."],
   ["B","Back-off Set","The working set after an endless set. About 10-15% lighter, stay in the rep range."]
 ];
-const APP_VERSION = "1.4";
+const APP_VERSION = "1.5";
 const APP_RELEASED = "November 2026";
 const WHATS_NEW = [
+  ["1.5: when something goes wrong, the app says so", "If something in the app goes wrong, it now tells you in plain words instead of going quiet. A tap that fails part way puts your sets back as they were, and a screen that cannot be shown offers Go to Train. Each problem comes with a short report: Copy report, or Email report to send it to John. It holds the app version, phone and error, never set values or notes, and the last 10 are kept in Settings, Recent problems. Connecting or saving a workbook that hangs, such as a OneDrive file that is not on the phone yet, now says what to try."],
   ["1.4: press to talk", "Log sets by voice from Train. Hold Press to talk and speak, or tap it and speak, then check the card and tap Log set. It aims at the set marked Up next, and every open set has its own mic. If a phone can't listen that way, the app says why and moves you to the keyboard mic. Turn it off, or pick how it listens, in Settings under Voice logging. The voice test is now optional and there is no need to run it first."],
   ["1.3.3: iPhone safeguards", "If the app opens in a preview or a Safari tab, it now says so and tells you what to open instead, and unsaved sets can be copied out as text. Excel works in more places, and its error messages name the real problem instead of blaming your connection. Settings has Copy diagnostics for reporting a problem. The voice reader now hears \"for partials\" as 4 partials."],
   ["1.3.2: voice test", "Settings has a Voice test that checks how well this phone hears set values at the gym, before voice logging is built. Nothing it hears is logged or saved. Run again keeps earlier results, so one report covers every run."],
@@ -915,7 +919,12 @@ function renderSync(){
     else { b.hidden = false; b.dataset.act = "open"; b.textContent = XL.name.replace(/\.xlsx$/i, ""); b.className = "xlbtn sec"; b.title = "Connected workbook. Tap to reconnect or switch files."; }
   }
 }
+// a screen that cannot be drawn says so and offers a way back, instead of a blank page
 function render(){
+  try { renderNow(); }
+  catch(err) { console.error(err); const r = wtSeen(err) ? (wtList()[0] || wtReport(err, "drawing the screen")) : wtReport(err, "drawing the screen"); $("#view").innerHTML = `<div class="banner bad" style="margin-top:12px"><b>This screen could not be shown.</b> Your sets are safe and nothing was changed. <span class="muted">Ref ${esc(r.ref)}</span><div class="tbb" style="margin-top:8px"><button class="ghost" type="button" data-tab="train">Go to Train</button>${wtButtons(r)}</div></div>`; }
+}
+function renderNow(){
   renderTabs(); renderSync(); renderTalk();
   const v = $("#view");
   const views = {train:viewTrain, program:viewProgram, progress:viewProgress, insights:viewInsights, settings:viewSettings};
@@ -1295,6 +1304,7 @@ function viewSettings(){
     <div class="muted"><b>Say it like this:</b> "225 for 10", "12", "as suggested", "same as last set", "225 for 10, 1 left", "to failure", "225 for 10, drop 150 for 8", "4 partials". Hold the button and talk, or tap it and talk. You always check the set before it logs.</div>
     <details><summary style="cursor:pointer;font-weight:600">Voice test (optional)</summary><div class="stack" id="vt-body" style="margin-top:10px">${voiceTestBody()}</div></details>
   </div></section>
+  ${wtProblems()}
   <section class="section"><h3>About</h3><div class="panel stack small">
     <div class="muted">Workout Tracker ${APP_VERSION} · ${APP_RELEASED}</div>
     <div><button class="ghost" type="button" data-act="diag-copy">Copy diagnostics</button></div>
@@ -1551,6 +1561,69 @@ function diagText(){
     `Screen: page ${innerWidth}x${innerHeight}, device ${screen.width}x${screen.height}, top inset ${top}`, `Data: ${Object.keys(S.sets).length} sets, ${S.queue.length} unsaved, workbook ${XL.buf ? "connected" : "not connected"}, storage ${stored}, offline copy ${navigator.serviceWorker && navigator.serviceWorker.controller ? "yes" : "no"}`,
     navigator.userAgent].join("\n");
 }
+// ---------- trouble (1.5): when something goes wrong, say so and keep a report to send ----------
+// Every tap and change runs inside wtGuard: a tap that fails part way puts your sets back as they were. A screen that
+// cannot be drawn offers Train and the report instead of a blank page. Each report is the diagnostics above plus the
+// error, where in the code, and the last few taps; never set values or notes. The last 10 stay on this device
+// (Settings, Recent problems). Email report goes to the author, and nothing is sent until you press Send.
+const WT_TROUBLE = "hbl.trouble", WT_MAIL = "newcomb.john@gmail.com";
+let WT_TRAIL = [], WT_LAST = null, WT_SLOW = null, MIC = "not checked";
+try { navigator.permissions.query({name:"microphone"}).then(p => { MIC = p.state; p.onchange = () => MIC = p.state; }).catch(() => {}); } catch(e) {}
+function wtTrail(w){ WT_TRAIL.push(new Date().toTimeString().slice(0,8) + " " + String(w).slice(0,50)); if (WT_TRAIL.length > 10) WT_TRAIL.shift(); }
+function wtList(){ try { const l = JSON.parse(localStorage.getItem(WT_TROUBLE) || "[]"); return Array.isArray(l) ? l : []; } catch(e) { return []; } }
+function wtStack(e){ return String((e && e.stack) || "").split("\n").map(l => l.trim().replace(/(?:file|https?|blob):[^\s)]*?(:\d+:\d+)(?=\)|$)/g, "@$1").replace(/(?:file|https?|blob):\/\/[^\s),]*/g, "…")).filter(l => l && !/^\w*Error:/.test(l)).slice(0, 6); }
+function wtReport(err, what){
+  let diag = ""; try { diag = diagText(); } catch(e) { diag = `Workout Tracker ${APP_VERSION}\n${navigator.userAgent}`; }
+  const r = {ref:`W-${APP_VERSION}-${Math.floor(Math.random()*65536).toString(16).toUpperCase().padStart(4,"0")}`, at:new Date().toISOString(), what:what || "",
+    msg:String((err && (err.message || err.name)) || err).slice(0, 300), stack:wtStack(err), trail:WT_TRAIL.slice(), tab:S.ui.tab, diag:`${diag}\nMicrophone: ${MIC}`};
+  try { localStorage.setItem(WT_TROUBLE, JSON.stringify([r, ...wtList()].slice(0, 10))); } catch(e) {}
+  return r;
+}
+function wtText(r){
+  return [`Workout Tracker problem report ${r.ref}`, `When: ${new Date(r.at).toLocaleString()}`, `Screen: ${r.tab}`, `Doing: ${r.what || "(not a tap)"}`, `Error: ${r.msg}`,
+    "Where in the code:", ...(r.stack.length ? r.stack : ["(not given)"]).map(l => "  " + l), "Last taps:", ...(r.trail.length ? r.trail : ["(none)"]).map(l => "  " + l), "", r.diag, "", "No set values or notes are in this report."].join("\n");
+}
+const wtMail = r => `mailto:${WT_MAIL}?subject=${encodeURIComponent(`Workout Tracker problem ${r.ref}`)}&body=${encodeURIComponent(`What were you doing when it happened? (optional)\n\n\n${wtText(r)}`)}`;
+const wtButtons = r => `<span class="tbb"><button class="ghost" type="button" data-act="trouble-copy" data-ref="${esc(r.ref)}">Copy report</button><a class="ghost" href="${wtMail(r)}">Email report</a></span>`;
+function wtBar(html, cls){
+  let b = $("#troublebar");
+  if (!b) { b = document.createElement("div"); b.id = "troublebar"; b.setAttribute("role", "alert"); document.body.appendChild(b); }
+  b.className = cls; b.innerHTML = html + `<button class="ghost tbx" type="button" data-act="trouble-close" aria-label="Dismiss">×</button>`; b.hidden = false;
+}
+function wtHide(){ const b = $("#troublebar"); if (b) b.hidden = true; WT_SLOW = null; }
+// the same error again within a few seconds (a screen that fails on every redraw) is one problem
+function wtSeen(err){ const k = String((err && err.message) || err), again = WT_LAST && WT_LAST.k === k && Date.now() - WT_LAST.t < 4000; WT_LAST = {k, t:Date.now()}; return again; }
+function wtShow(r, head, sub){ WT_SLOW = null; wtBar(`<div class="tbt"><b>${esc(head)}</b> ${esc(sub)} <span class="muted">Ref ${esc(r.ref)}</span></div>${wtButtons(r)}`, "bug"); }
+const wtSnap = () => JSON.stringify({sets:S.sets, sessions:S.sessions, queue:S.queue});
+function wtCatch(err, what, before){
+  console.error(err);
+  let put = false;
+  if (before && wtSnap() !== before) { const b = JSON.parse(before); S.sets = b.sets; S.sessions = b.sessions; S.queue = b.queue; save(); put = true; try { render(); } catch(e) {} }
+  if (wtSeen(err)) return;
+  wtShow(wtReport(err, what), put ? "That didn't work, so it was put back." : "That didn't work.", put ? "Your sets are as they were before the tap. Sending the report helps get it fixed." : "Nothing was changed. Sending the report helps get it fixed.");
+}
+function wtGuard(what, fn){
+  wtTrail(what);
+  const before = wtSnap();
+  try { const r = fn(); if (r && typeof r.then === "function") r.catch(err => wtCatch(err, what)); return r; }
+  catch(err) { wtCatch(err, what, before); }
+}
+const wtWhat = (kind, e) => { const t = e.target.closest && e.target.closest("[data-act],[data-tab],[data-talk],[data-day],[data-step]"); const d = t ? t.dataset : {}; return `${kind} ${d.act || (d.tab ? "tab " + d.tab : d.talk ? "talk" : d.day ? "day" : d.step ? "step" : e.target.id || e.target.tagName.toLowerCase())}`; };
+// a step that should take seconds: after ms with no answer, say what is still being waited on and what to try
+function wtWatch(label, advice, ms){
+  const me = {}, t = setTimeout(() => { WT_SLOW = me; wtTrail("slow: " + label); wtBar(`<div class="tbt"><b>Still waiting: ${esc(label)}.</b> ${advice}</div>`, "slow"); }, ms || 15000);
+  return () => { clearTimeout(t); if (WT_SLOW === me) wtHide(); };
+}
+const WT_SLOW_OPEN = "If the workbook is in OneDrive and not on this phone yet, it may still be downloading, or the download stalled. In the OneDrive app, open the workbook's menu and make it available offline (or download it), then tap Connect workbook again and pick it from On My iPhone or Downloads.";
+const WT_SLOW_SAVE = "Saving is taking longer than usual. Your sets are kept on this phone, so nothing is lost. If the Files sheet is still open, finish or cancel it, then tap Save again.";
+function wtProblems(){
+  const L = wtList();
+  return `<section class="section"><h3>Recent problems</h3><div class="panel stack small"><div class="muted">If something goes wrong, the app says so and keeps a short report here, on this phone only. A report holds the app version, phone and error, never set values or notes. Email report opens your email to ${esc(WT_MAIL)}; nothing is sent until you press Send.</div>${
+    L.length ? L.map(r => `<div><b>${esc(new Date(r.at).toLocaleString())}</b> · ${esc(r.ref)}<br><span class="muted">${esc(r.what || r.tab)}: ${esc(r.msg)}</span><br>${wtButtons(r)}</div>`).join("") + `<div><button class="ghost" type="button" data-act="trouble-clear">Clear the list</button></div>`
+    : `<div class="muted">No problems recorded on this phone.</div>`}</div></section>`;
+}
+window.addEventListener("error", e => { const err = e.error || e.message; if (!err || /ResizeObserver loop/.test(String(e.message)) || wtSeen(err)) return; wtShow(wtReport(err, WT_TRAIL.length ? WT_TRAIL[WT_TRAIL.length-1].slice(9) : ""), "Something went wrong.", "Your sets are kept on this phone. Sending the report helps get it fixed."); });
+window.addEventListener("unhandledrejection", e => { const err = e.reason; if (!err || wtSeen(err)) return; wtShow(wtReport(err, WT_TRAIL.length ? WT_TRAIL[WT_TRAIL.length-1].slice(9) : ""), "Something went wrong.", "Your sets are kept on this phone. Sending the report helps get it fixed."); });
 function placeBanner(){
   const issue = placeIssue(); let h = "";
   const n = unsavedSets().length, copy = n ? `<button class="ghost" type="button" data-act="copy-sets">Copy ${n} unsaved set${n === 1 ? "" : "s"}</button>` : "";
@@ -1586,9 +1659,17 @@ async function pickWorkbook(){
     try { const [h] = await window.showOpenFilePicker({types:[{description:"Excel workbook", accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"]}}]}); XL.handle = h; await openWorkbook(await h.getFile()); return; }
     catch(e) { if (e && e.name === "AbortError") return; }
   }
-  const f = $("#xlfile"); if (f) f.click();
+  const f = $("#xlfile"); if (f) { wtPickWatch(f); f.click(); }
 }
-async function openWorkbook(file){
+// a cloud-only file can hang on the way in with no error: after a while, say what to try
+async function openWorkbook(file){ const done = wtWatch("opening the workbook", WT_SLOW_OPEN); try { return await openWorkbookNow(file); } finally { done(); } }
+function wtPickWatch(f){
+  let ended = false; const end = () => { ended = true; window.removeEventListener("focus", back); };
+  const back = () => setTimeout(() => { if (ended) return; end(); if (!f.files.length) wtBar(`<div class="tbt"><b>No workbook came back from the file picker.</b> If you picked one and nothing happened: ${WT_SLOW_OPEN}</div>`, "slow"); }, 6000);
+  f.addEventListener("change", end, {once:true}); f.addEventListener("cancel", end, {once:true});
+  if (matchMedia("(pointer: coarse)").matches) window.addEventListener("focus", back);
+}
+async function openWorkbookNow(file){
   if (!window.ExcelJS) { toast(NO_EXCEL()); return; }
   if (!/\.xlsx$/i.test(file.name)) { toast("Choose the .xlsx workbook."); return; }
   setSync("busy");
@@ -1663,7 +1744,8 @@ async function buildWorkbook(){
   return wb;
 }
 let READY = null; // iPhone: a built workbook waiting for a fresh tap to open the share sheet
-async function saveWorkbook(){
+async function saveWorkbook(){ const done = wtWatch("saving the workbook", WT_SLOW_SAVE, 25000); try { return await saveWorkbookNow(); } finally { done(); } }
+async function saveWorkbookNow(){
   if (S.demo) { toast("Exit the sample preview first. Sample data is never saved."); return; }
   if (!window.ExcelJS) { toast(NO_EXCEL()); return; }
   if (SAVING) { toast("A save is already in progress."); return; }
@@ -1738,7 +1820,8 @@ function stepVal(kind, key, dir){
   let nv = +(cur + dir * step).toFixed(2); if (kind !== "w" || eq !== "assist") nv = Math.max(0, nv);
   el.value = nv;
 }
-document.addEventListener("click", e => {
+document.addEventListener("click", e => wtGuard(wtWhat("tap", e), () => onTap(e)));
+function onTap(e){
   const tk = e.target.closest("[data-talk]"); if (tk) { if (talkRoute() !== "listen" || e.detail === 0) talkOpen(tk.dataset.talk); return; } // the press itself starts listening
   const tab = e.target.closest("[data-tab]"); if (tab) { S.ui.tab = tab.dataset.tab; S.ui.editing = null; save(); render(); window.scrollTo(0,0); return; }
   if (e.target.closest("#syncpill")) { S.ui.tab = "settings"; render(); return; }
@@ -1774,6 +1857,9 @@ document.addEventListener("click", e => {
   else if (act === "vt-skip") { VT.i++; vtPaint(); }
   else if (act === "vt-copy") vtCopy();
   else if (act === "vt-reset") { VT.i = 0; vtPaint(); } // results stay, so one report covers every run
+  else if (act === "trouble-copy") { const r = wtList().find(x => x.ref === a.dataset.ref); if (r) copyOrShow("Problem report", wtText(r), "Report copied. Paste it into a message."); }
+  else if (act === "trouble-close") wtHide();
+  else if (act === "trouble-clear") { try { localStorage.removeItem(WT_TROUBLE); } catch(e) {} render(); }
   else if (act === "open") pickWorkbook();
   else if (act === "export") exportCSV();
   else if (act === "savesettings") { const v = id => ($("#" + id) || {}).value; const st = S.settings; st.start = v("s_start") || ""; st.weeks = Math.max(1, parseInt(v("s_weeks")) || 12); st.unit = v("s_unit") || "lb"; st.restScale = +v("s_rest") || 1; Object.keys(st.inc).forEach(k => { const x = parseFloat(v("i_" + k)); if (x > 0) st.inc[k] = x; }); enqueue("settings", "settings"); dataChanged(); save(); render(); toast("Settings saved. Save the workbook to keep them in Excel."); }
@@ -1782,7 +1868,7 @@ document.addEventListener("click", e => {
   else if (act === "deload-on") { S.settings.deloadUntil = addDays(todayISO(), 6); save(); render(); toast("Deload week started"); }
   else if (act === "deload-off") { S.settings.deloadUntil = ""; save(); render(); }
   else if (act === "goex") { S.ui.ex = a.dataset.n; S.ui.tab = "progress"; render(); window.scrollTo(0,0); }
-});
+}
 document.addEventListener("pointerdown", e => {
   const b = e.target.closest("[data-talk]"); if (!b || e.button) return;
   if (talkRoute() === "listen") { TK.down = Date.now(); talkOpen(b.dataset.talk); }
@@ -1790,13 +1876,13 @@ document.addEventListener("pointerdown", e => {
 // Held down, letting go means done. A quick tap keeps listening until you stop talking.
 window.addEventListener("pointerup", () => { if (TK.down && Date.now() - TK.down > 600) talkStop(); TK.down = 0; });
 document.addEventListener("contextmenu", e => { if (e.target.closest("[data-talk]")) e.preventDefault(); });
-document.addEventListener("change", e => {
+document.addEventListener("change", e => wtGuard(wtWhat("change", e), () => {
   if (e.target.id === "s_voice") { S.settings.voice = e.target.checked; save(); render(); }
   if (e.target.id === "s_vroute") { S.settings.voiceRoute = e.target.value; S.settings.voiceBad = false; TK.misses = 0; save(); render(); }
   if (e.target.id === "pickdate") { S.ui.date = e.target.value || todayISO(); S.ui.day = null; dataChanged(); render(); }
   if (e.target.id === "pickex") { S.ui.ex = e.target.value; save(); render(); }
   if (e.target.id === "notes" && !S.demo) { const day = dayOf(S.ui.day); const s = ensureSession(S.ui.date, day); s.notes = e.target.value; enqueue("session", s.sid); save(); flush(); }
-});
+}));
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "tk-text") { e.preventDefault(); const v = e.target.value.trim(); if (v) talkHeard([v]); return; } if (e.key === "Enter" && e.target.matches(".stepper input")) { const btn = e.target.closest(".set").querySelector("[data-act=log]"); if (btn) btn.click(); } });
 
 // ---------- boot ----------
