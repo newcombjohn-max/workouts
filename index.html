@@ -61,7 +61,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
  */function n(e){return e>=65&&e<=90||95===e||e>=97&&e<=122||e>=192&&e<=214||e>=216&&e<=246||e>=248&&e<=767||e>=880&&e<=893||e>=895&&e<=8191||e>=8204&&e<=8205||e>=8304&&e<=8591||e>=11264&&e<=12271||e>=12289&&e<=55295||e>=63744&&e<=64975||e>=65008&&e<=65533||e>=65536&&e<=983039}Object.defineProperty(r,"__esModule",{value:!0}),r.NC_NAME_START_CHAR="A-Z_a-z\xc0-\xd6\xd8-\xf6\xf8-\u02ff\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\ud800\udc00-\udb7f\udfff",r.NC_NAME_CHAR="-"+r.NC_NAME_START_CHAR+".0-9\xb7\u0300-\u036f\u203f-\u2040",r.NC_NAME_START_CHAR_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]$","u"),r.NC_NAME_CHAR_RE=new RegExp("^["+r.NC_NAME_CHAR+"]$","u"),r.NC_NAME_RE=new RegExp("^["+r.NC_NAME_START_CHAR+"]["+r.NC_NAME_CHAR+"]*$","u"),r.isNCNameStartChar=n,r.isNCNameChar=function(e){return n(e)||45===e||46===e||e>=48&&e<=57||183===e||e>=768&&e<=879||e>=8255&&e<=8256}},{}]},{},[15])(15)}));
 }).call(window);
 </script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<!-- The fonts load without holding the first screen back: on a weak signal the app draws at once in the fallback fonts -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: one column logbook, a strip of 14 cycle days, exercise cards built like the paper sheet's rows; bottom tab bar in the gym, top tabs on a laptop. */
 :root{
@@ -308,6 +309,117 @@ body.has-talk main{padding-bottom:230px}
 #troublebar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:45;background:var(--surface2);color:var(--fg);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r-sm);padding:10px 40px 10px 12px;font-size:14px;line-height:1.45;box-shadow:0 8px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}
 #troublebar[hidden]{display:none} #troublebar.bug{border-left-color:var(--bad)} #troublebar .tbx{position:absolute;top:6px;right:6px;padding:2px 8px}
 .tbb{display:flex;gap:8px;flex-wrap:wrap} .tbb a.ghost{display:inline-block;text-decoration:none}
+
+/* 1.6: thumb-size controls in the whole-day list */
+button{touch-action:manipulation}
+.inputs{grid-template-columns:1fr 1fr}
+.inputs .logbtn{grid-column:1 / -1}
+.stepper{grid-template-columns:44px 1fr 44px}
+.rirrow button{min-width:48px;height:44px;font-size:16px}
+.setmic{width:44px;height:44px}
+.ghost{min-height:40px}
+.dchip span{white-space:normal;max-width:96px;line-height:1.2}
+.timer button{min-height:44px;padding:6px 12px;font-size:15px}
+.toast .ghost{color:inherit;border-color:currentColor;margin-left:8px;min-height:32px;padding:2px 10px}
+.badge.flat{color:var(--warn);border:1px solid var(--warn)} .badge.new{color:var(--muted);border:1px solid var(--line)}
+
+/* 1.6: one set at a time */
+.fx{display:flex;flex-direction:column;gap:14px}
+.fx-day{display:flex;align-items:center;gap:10px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:8px 12px;text-align:left;font-size:17px;font-weight:600;min-height:48px;color:var(--fg)}
+.fx-day b{font-family:var(--font-display);font-size:22px;color:var(--accent)}
+.fx-day span{flex:1;min-width:0}
+.fx-day em{font-style:normal;font-size:15px;color:var(--muted)}
+.fx-pos{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.fx-pos b{font-family:var(--font-display);font-size:28px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;line-height:1.05}
+.fx-pos span{font-size:16px;color:var(--muted);font-weight:600}
+.fx-strip{display:flex;gap:7px;align-items:center;padding:3px}
+.fx-strip .g{display:flex;gap:2px;flex:1 1 0;min-width:0}
+.fx-strip .g.ss{outline:2px solid var(--ss);outline-offset:2px;border-radius:3px}
+.fx-strip i{flex:1;height:14px;border-radius:2px;background:var(--surface2);border:1px solid var(--line)}
+.fx-strip i.done{background:var(--good);border-color:var(--good)}
+.fx-strip i.now{background:var(--accent);border-color:var(--accent)}
+.fx-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;display:flex;flex-direction:column;gap:12px}
+.fx-card.ssc{border:2px solid var(--ss)}
+.fx-pair{display:flex;flex-direction:column;gap:10px}
+.fx-name{font-family:var(--font-display);font-weight:800;font-size:30px;line-height:1.05;text-transform:uppercase;letter-spacing:.02em}
+.fx-card.ssc .fx-name{font-size:25px}
+.fx-sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:18px;font-weight:600}
+.fx-sub .chip{font-size:16px}
+.fx-last{font-size:16px;color:var(--muted);line-height:1.35;background:none;border:0;padding:0;text-align:left}
+.fx-last b{color:var(--fg);font-weight:600}
+.fx-why{font-size:15px;color:var(--muted);line-height:1.35}
+.fx-lab{font-size:15px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.fx-card.ssc .fx-lab.ord{color:var(--ss)}
+.fx-step{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px;align-items:center}
+.fx-step button{height:64px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface2);font-size:34px;font-weight:600;line-height:1;padding:0}
+.fx-step label{display:flex;flex-direction:column;align-items:center;min-width:0}
+.fx-step input{width:100%;border:0;border-bottom:2px solid var(--line);border-radius:0;background:transparent;text-align:center;font-family:var(--font-display);font-weight:800;font-size:56px;line-height:1.05;padding:0;min-width:0}
+.fx-step input::placeholder{color:var(--faint)}
+.fx-step small{font-size:15px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.fx-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fx-two .fx-step{grid-template-columns:40px minmax(0,1fr) 40px;gap:4px}
+.fx-two .fx-step button{height:56px;font-size:26px}
+.fx-two .fx-step input{font-size:40px}
+.fx-two .fx-step small{font-size:13px}
+.fx-rir{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fx-rir button{height:48px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);font-weight:700;font-size:17px;color:var(--fg)}
+.fx-rir button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.fx-go{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px}
+.fx-go.nomic{grid-template-columns:1fr}
+.fx-mic{display:grid;place-items:center;height:68px;padding:0;border:2px solid var(--accent);border-radius:var(--r-md);background:transparent;color:var(--accent);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.fx-mic svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2}
+.fx-log{height:68px;border:0;border-radius:var(--r-md);background:var(--accent);color:var(--accent-ink);font-family:var(--font-display);font-weight:800;font-size:26px;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px}
+.fx-log svg{width:28px;height:28px;stroke:currentColor;stroke-width:3;fill:none}
+.fx-card.ssc .fx-pair .fx-log{height:52px;font-size:20px;background:var(--surface2);color:var(--fg);border:1px solid var(--line)}
+.fx-card.ssc .fx-pair .fx-log svg{width:22px;height:22px}
+.fx-rir.five{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,2.1fr);gap:6px}
+.fx-rir.five button{height:52px}
+.fx-lab.sm{font-size:13px;margin-bottom:-4px}
+.fx-card.ssc{gap:10px}
+.fx-card.ssc .fx-pair{gap:8px}
+.fx-then{font-size:16px;font-weight:600;color:var(--ss);text-align:center;border-top:1px solid var(--line);padding-top:10px}
+.fx-nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fx-nav button{min-height:52px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font-size:16px;font-weight:700;color:var(--fg)}
+.fx-nav button:disabled{opacity:.4}
+.fx-next{font-size:16px;color:var(--muted);text-align:center}
+.fx-dbtn{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--accent);white-space:nowrap}
+.fx-pos{align-items:center}
+.fx-where{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--muted);font-weight:600;line-height:1.3;margin-top:-6px}
+.fx-where span{flex:1;min-width:0}
+.fx-card.ssc .fx-name{font-size:23px}
+.fx-card.ssc .fx-sub{font-size:17px}
+.fx-card.ssc .fx-last{font-size:15px}
+.fx-timer{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--fg);color:var(--bg);border-radius:var(--r-md);padding:8px 12px}
+.fx-timer .t{margin-right:auto}
+.fx-timer .l{flex-basis:100%}
+.fx-timer .l b{display:inline;margin-right:6px}
+.fx-timer[hidden]{display:none}
+.fx-timer.done{background:var(--accent);color:var(--accent-ink)}
+.fx-timer .t{font-family:var(--font-display);font-weight:800;font-size:46px;line-height:1;font-variant-numeric:tabular-nums;min-width:92px}
+.fx-timer .l{flex:1 1 100%;min-width:0;font-size:15px;line-height:1.3}
+body.has-timer .fx-why{display:none}
+body.big .fx-two{grid-template-columns:1fr}
+body.big .fx-two .fx-step{grid-template-columns:52px minmax(0,1fr) 52px}
+.fx-timer .l b{display:block;font-size:16px}
+.fx-timer button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:var(--r-sm);padding:0 10px;min-height:48px;font-weight:700;font-size:16px}
+.fx-done{font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1.1}
+.fx-done small{font-size:18px;color:var(--muted)}
+body.fx-on .timer{display:none}
+body.fx-on main{padding-bottom:96px}
+
+/* 1.6: body part scorecard */
+details.sc{border-bottom:1px solid var(--line);padding:12px 0}
+details.sc:last-of-type{border-bottom:0}
+details.sc summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+details.sc summary::-webkit-details-marker{display:none}
+.sc-top{display:flex;align-items:center;gap:8px}
+.sc-top b{font-size:18px;flex:1;min-width:0}
+.sc-top .num{font-size:22px;font-weight:700}
+.sc-adv{font-size:15px;color:var(--muted);line-height:1.4}
+.sc-k{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px;margin-top:12px}
+.sc-k span:nth-child(odd){color:var(--muted)}
+.sc-k span:nth-child(even){text-align:right;font-weight:600}
+.sc-l{margin-top:10px;font-size:15px}
 </style>
 
 <header class="top"><div class="wrap">
@@ -670,9 +782,10 @@ const LEGEND = [
   ["K","Working Set","Anything white without a color is a standard working set. Leave about 1 rep in reserve."],
   ["B","Back-off Set","The working set after an endless set. About 10-15% lighter, stay in the rep range."]
 ];
-const APP_VERSION = "1.5";
+const APP_VERSION = "1.6";
 const APP_RELEASED = "November 2026";
 const WHATS_NEW = [
+  ["1.6: keep it, use it, see it", "Train now shows one set at a time in large type, with where you are in the workout across the top, thumb-size plus and minus, and the rest timer in the same card. A superset shows both exercises of the round on one screen, with Log both and rest. Whole day brings the list back, and Settings has the view and a text size. The rest timer now starts switched off; turn it on in Settings, Train screen, when you train alone and want the countdown. Insights has a body part scorecard: growing, holding or slipping over the last 10 workouts, with the numbers behind it and one suggestion. Your history is safer: connecting a workbook that is behind this phone keeps the phone's sets and says so, the date moves to today when you come back to the app, numbers you typed stay put, save and connect problems show on the phone, and Settings can make a backup file of everything. When a newer version arrives the app says so."],
   ["1.5: when something goes wrong, the app says so", "If something in the app goes wrong, it now tells you in plain words instead of going quiet. A tap that fails part way puts your sets back as they were, and a screen that cannot be shown offers Go to Train. Each problem comes with a short report: Copy report, or Email report to send it to John. It holds the app version, phone and error, never set values or notes, and the last 10 are kept in Settings, Recent problems. Connecting or saving a workbook that hangs, such as a OneDrive file that is not on the phone yet, now says what to try."],
   ["1.4: press to talk", "Log sets by voice from Train. Hold Press to talk and speak, or tap it and speak, then check the card and tap Log set. It aims at the set marked Up next, and every open set has its own mic. If a phone can't listen that way, the app says why and moves you to the keyboard mic. Turn it off, or pick how it listens, in Settings under Voice logging. The voice test is now optional and there is no need to run it first."],
   ["1.3.3: iPhone safeguards", "If the app opens in a preview or a Safari tab, it now says so and tells you what to open instead, and unsaved sets can be copied out as text. Excel works in more places, and its error messages name the real problem instead of blaming your connection. Settings has Copy diagnostics for reporting a problem. The voice reader now hears \"for partials\" as 4 partials."],
@@ -688,9 +801,9 @@ const GEAR = [["Versa Gripps","https://amzn.to/3Tx0zUt"],["Knee Sleeves","https:
 const LS = "hbl.v1";
 const S = {
   sets:{}, sessions:{}, queue:[],
-  settings:{start:"", weeks:12, unit:"lb", inc:{barbell:5, dumbbell:5, machine:10, cable:5, smith:5, assist:5}, deloadUntil:"", restScale:1, voice:true, voiceRoute:"auto", voiceBad:false},
+  settings:{start:"", weeks:12, unit:"lb", inc:{barbell:5, dumbbell:5, machine:10, cable:5, smith:5, assist:5}, deloadUntil:"", restScale:1, voice:true, voiceRoute:"auto", voiceBad:false, trainView:"focus", textSize:1, restTimer:false},
   program:null, programSrc:"embedded",
-  ui:{tab:"train", day:null, date:todayISO(), ex:null, editing:null},
+  ui:{tab:"train", day:null, date:todayISO(), dateAuto:true, ex:null, editing:null, fstep:null, whole:false, dayOpen:false, openEx:null},
   draft:{}, sync:{state:"local", msg:"", last:0}, demo:false, demoSets:null
 };
 function load(){
@@ -704,8 +817,28 @@ function load(){
     if (j.ui) { S.ui.tab = j.ui.tab || "train"; S.ui.ex = j.ui.ex || null; }
   } catch(e) {}
 }
+// A phone that will not take the write says so once, instead of losing the change on the next reload
+let STORE_BAD = false;
 function save(){
-  try { localStorage.setItem(LS, JSON.stringify({sets:S.sets, sessions:S.sessions, queue:S.queue, settings:S.settings, program:S.programSrc === "sheet" ? S.program : null, ui:{tab:S.ui.tab, ex:S.ui.ex}})); } catch(e) {}
+  try { localStorage.setItem(LS, JSON.stringify({sets:S.sets, sessions:S.sessions, queue:S.queue, settings:S.settings, program:S.programSrc === "sheet" ? S.program : null, ui:{tab:S.ui.tab, ex:S.ui.ex}})); STORE_BAD = false; return true; }
+  catch(e) {
+    if (!STORE_BAD) { STORE_BAD = true; try { wtBar(`<div class="tbt"><b>This phone could not store the last change.</b> Its storage for the app is full or switched off. What you see stays until the app closes, so tap Save workbook now to keep it.</div><div class="tbb"><button class="ghost" type="button" data-act="save">Save workbook</button></div>`, "slow"); } catch(e2) {} }
+    return false;
+  }
+}
+// What is typed but not logged yet is kept per set, so a redraw does not empty the boxes
+function draftSync(key){
+  const id = kStr(key), d = S.draft[key] = S.draft[key] || {};
+  [["w","#w_"],["r","#r_"],["dw","#dw_"],["dr","#dr_"],["pt","#pt_"]].forEach(([k, p]) => { const el = $(p + id); if (el) d[k] = el.value; });
+}
+function draftAll(){ document.querySelectorAll("[data-setkey]").forEach(el => { if (el.querySelector("input")) draftSync(el.dataset.setkey); }); }
+// The date follows today when the app comes back from the background, unless a workout is running past midnight
+let HID = 0;
+function rollDate(){
+  const t = todayISO(); if (S.ui.date === t || !S.ui.dateAuto || S.ui.editing) return;
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  if (Object.values(S.sets).some(r => r.date === S.ui.date && r.at && Date.now() - new Date(r.at).getTime() < 3 * 3600e3)) return;
+  S.ui.date = t; S.ui.day = null; S.ui.fstep = null; S.draft = {}; dataChanged(); render();
 }
 
 // ---------- program ----------
@@ -810,14 +943,18 @@ function logSet(ex, set){
   if (S.demo) { toast("Exit the sample preview to log real sets."); return; }
   const day = dayOf(S.ui.day), date = S.ui.date, key = keyOf(date, day.day, ex.no, set.no), id = kStr(key);
   const ctx = ctxFor(date, day); const sg = sugFor(ctx, ex, set);
-  const val = sel => { const el = $(sel); return el ? el.value.trim() : ""; };
+  const val = sel => { const el = $(sel); return el ? el.value.trim().replace(",", ".") : ""; };
   let w = val("#w_" + id), reps = val("#r_" + id);
   const eq = equip(ex.n);
   if (w === "" && sg.w != null) w = String(sg.w);
   if (reps === "" && sg.reps != null) reps = String(sg.reps);
-  if (reps === "" || isNaN(+reps)) { toast("Enter the reps you did."); return; }
-  if (w !== "" && isNaN(+w)) { toast("Weight must be a number."); return; }
+  if (reps === "" || isNaN(+reps)) { toast("Enter the reps you did."); return false; }
+  if (+reps < 1) { toast("Reps must be 1 or more."); return false; }
+  if (w !== "" && isNaN(+w)) { toast("Weight must be a number."); return false; }
   if (eq === "bw") w = "";
+  // a weighted lift with no weight asks once; a second tap logs it as it is
+  else if (w === "" && !(NO_W && NO_W.k === key && Date.now() - NO_W.t < 8000)) { NO_W = {k:key, t:Date.now()}; toast("No weight entered. Add one, or tap Log again to log it without a weight."); return false; }
+  NO_W = null;
   const d = S.draft[key] || {};
   let dw = val("#dw_" + id), dr = val("#dr_" + id);
   if (set.t === "D") { if (dw === "" && sg.drop) dw = String(sg.drop.w); }
@@ -827,19 +964,29 @@ function logSet(ex, set){
   const rec = {key, at:new Date().toISOString(), date, week:weekOf(date), day:day.day, dayName:day.name, exNo:ex.no, ex:ex.n, setNo:set.no, t:set.t, target:set.target,
     w: w === "" ? "" : +w, reps:+reps, rir: d.rir == null ? "" : d.rir, dw: set.t === "D" && dr !== "" ? (+dw || "") : "", dr: set.t === "D" && dr !== "" ? +dr : "",
     unit:S.settings.unit, status:"ok", note: part ? `+${part} partials` : "", row: prev ? prev.row : undefined, sw: prev ? prev.sw : sg.w, sr: prev ? prev.sr : sg.reps};
-  S.sets[key] = rec; enqueue("set", key); S.ui.editing = null; delete S.draft[key];
+  S.sets[key] = rec; enqueue("set", key); S.ui.editing = null; S.ui.fstep = null; delete S.draft[key];
   dataChanged(); save();
   const pr = isPR(rec);
   startRest(ex, set, day);
   render();
+  if (fxOn()) window.scrollTo(0, 0); // the next set, your place and the rest timer are at the top
   if (pr) toast(`New best on ${ex.n}: est. max ${fmtNum(Math.round(e1(rec.w, rec.reps, rec.rir)))} ${S.settings.unit}`);
   wake();
   flush();
+  return true;
 }
+let NO_W = null, UNDO = null;
 function deleteSet(key){
   const r = S.sets[key]; if (!r) return;
+  UNDO = {key, rec:JSON.parse(JSON.stringify(r))};
   if (r.row || r.synced || SAVING) { r.status = "deleted"; enqueue("set", key); } else { delete S.sets[key]; S.queue = S.queue.filter(q => q.id !== key); }
+  delete S.draft[key];
   dataChanged(); save(); render(); flush();
+}
+function undoDelete(){
+  const u = UNDO; UNDO = null; if (!u) return;
+  S.sets[u.key] = Object.assign(u.rec, {status:"ok"}); enqueue("set", u.key);
+  dataChanged(); save(); render(); flush(); toast("Set put back");
 }
 function isPR(rec){
   const v = e1(rec.w, rec.reps, rec.rir); if (!v || rec.t === "W") return false;
@@ -853,44 +1000,55 @@ function restFor(ex, set){
   const base = {W:60, E:180, D:120, B:120, R:150}[set.t] ?? (isCompound(ex.n) ? 150 : 90);
   return Math.round(base * (+S.settings.restScale || 1));
 }
+// The rest timer is off unless it is switched on in Settings: training with others, the rest is whatever the group takes
+const restOn = () => S.settings.restTimer === true;
 function startRest(ex, set, day){
+  if (!restOn()) { TMR = null; tmrKeep(); tick(); return; }
   let secs = restFor(ex, set), label = "Rest", next = "";
   const idx = day.ex.findIndex(e => e.no === ex.no);
   if (ex.ss) {
+    // Inside a round there is no rest: the timer starts once every exercise of the round is logged
     const group = day.ex.filter(e => e.ss === ex.ss);
-    const pos = group.findIndex(e => e.no === ex.no);
-    const partner = group[pos + 1];
-    if (partner && partner.sets[set.no - 1]) { secs = 10; label = "Superset"; next = `Go straight to ${partner.n}, set ${set.no}`; }
-    else { secs = Math.max(90, secs); next = group[0] && group[0].sets[set.no] ? `Then ${group[0].n}, set ${set.no + 1}` : "Superset done"; }
+    const open = group.filter(e => e.no !== ex.no && e.sets[set.no - 1] && !recAt(keyOf(S.ui.date, day.day, e.no, set.no)));
+    if (open.length) { TMR = null; tmrKeep(); tick(); if (!fxOn()) toast(`Superset: straight on to ${open[0].n}, set ${set.no}`); return; }
+    secs = Math.max(90, secs); next = group[0] && group[0].sets[set.no] ? `Then ${group[0].n}, set ${set.no + 1}` : "Superset done";
   }
   if (!next) { const ns = ex.sets[set.no]; if (ns) next = `Next: set ${ns.no}, ${TYPES[ns.t].name} ${ns.target}`; else if (day.ex[idx+1]) next = `Next: ${day.ex[idx+1].n}`; else next = "Last set of the day"; }
   if (set.t === "W") secs = Math.min(secs, 60);
   TMR = {end:Date.now() + secs*1000, label, next, total:secs, beeped:false};
+  tmrKeep();
   tick();
 }
+// The rest timer survives a reload, and says how long ago it ended if the phone was locked through it
+const TMR_KEY = "hbl.timer";
+function tmrKeep(){ try { if (TMR) localStorage.setItem(TMR_KEY, JSON.stringify(TMR)); else localStorage.removeItem(TMR_KEY); } catch(e) {} }
 function tick(){
-  const el = $("#timer");
+  rollDate();
+  const el = $("#timer"), fx = $("#fx-timer");
   document.body.classList.toggle("has-timer", !!TMR);
-  if (!TMR) { el.hidden = true; return; }
+  if (!TMR) { el.hidden = true; if (fx) fx.hidden = true; return; }
   const left = Math.ceil((TMR.end - Date.now()) / 1000);
+  if (left < -300) { TMR = null; tmrKeep(); el.hidden = true; if (fx) fx.hidden = true; return; }
+  const t = left > 0 ? `${Math.floor(left/60)}:${pad2(left%60)}` : "GO";
+  const l = `<b>${esc(left > 0 ? TMR.label : left < -5 ? `Rest ended ${Math.floor(-left/60)}:${pad2(-left%60)} ago` : "Time's up")}</b>${esc(TMR.next)}`;
   el.hidden = false;
   el.classList.toggle("done", left <= 0);
-  $("#t-left").textContent = left > 0 ? `${Math.floor(left/60)}:${pad2(left%60)}` : "GO";
-  $("#t-label").innerHTML = `<b>${esc(left > 0 ? TMR.label : "Time's up")}</b>${esc(TMR.next)}`;
-  if (left <= 0 && !TMR.beeped) { TMR.beeped = true; beep(); try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch(e) {} }
-  if (left < -30) { TMR = null; el.hidden = true; }
+  $("#t-left").textContent = t;
+  $("#t-label").innerHTML = l;
+  if (fx) { fx.hidden = false; fx.classList.toggle("done", left <= 0); $("#fx-t").textContent = t; $("#fx-l").innerHTML = l; }
+  if (left <= 0 && !TMR.beeped) { TMR.beeped = true; tmrKeep(); if (left > -5) { beep(); try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch(e) {} } }
 }
 setInterval(tick, 500);
 let AC = null;
 // iPhone only lets a page make sound once audio was started from a tap, so the Log tap starts it for the timer's beep.
 function unlockAudio(){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch(e) {} }
 function beep(){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); [0, .25].forEach(t => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 880; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(.15, AC.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + t + .18); o.start(AC.currentTime + t); o.stop(AC.currentTime + t + .2); }); } catch(e) {} }
-let WL = null;
-function wake(){ try { if (!WL && navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { WL = l; l.addEventListener("release", () => WL = null); }).catch(() => {}); } catch(e) {} }
+let WL = null, WANT_WAKE = false;
+function wake(){ WANT_WAKE = true; try { if (!WL && navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { WL = l; l.addEventListener("release", () => WL = null); }).catch(() => {}); } catch(e) {} }
 
 // ---------- toast ----------
 let TT = null;
-function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(TT); TT = setTimeout(() => t.hidden = true, 3200); }
+function toast(msg, undo){ const t = $("#toast"); t.textContent = msg; if (undo) t.insertAdjacentHTML("beforeend", `<button class="ghost" type="button" data-act="${undo}">Undo</button>`); t.hidden = false; clearTimeout(TT); TT = setTimeout(() => t.hidden = true, undo ? 7000 : 3200); }
 
 // ---------- plates ----------
 function plates(total, eq){
@@ -916,7 +1074,7 @@ function renderSync(){
     if (S.demo) { b.hidden = true; }
     else if (!XL.buf) { b.hidden = false; b.dataset.act = "open"; b.textContent = "Connect workbook"; b.className = "xlbtn"; }
     else if (pend) { b.hidden = false; b.dataset.act = "save"; b.textContent = `Save · ${pend}`; b.className = "xlbtn"; }
-    else { b.hidden = false; b.dataset.act = "open"; b.textContent = XL.name.replace(/\.xlsx$/i, ""); b.className = "xlbtn sec"; b.title = "Connected workbook. Tap to reconnect or switch files."; }
+    else { b.hidden = false; b.dataset.act = "open"; b.textContent = "Workbook ✓"; b.className = "xlbtn sec"; b.title = `${XL.name} is connected and up to date. Tap to reconnect or switch files.`; b.setAttribute("aria-label", b.title); }
   }
 }
 // a screen that cannot be drawn says so and offers a way back, instead of a blank page
@@ -928,12 +1086,17 @@ function renderNow(){
   renderTabs(); renderSync(); renderTalk();
   const v = $("#view");
   const views = {train:viewTrain, program:viewProgram, progress:viewProgress, insights:viewInsights, settings:viewSettings};
-  v.innerHTML = placeBanner() + (S.demo ? `<div class="banner info" style="margin-bottom:12px"><b>Sample data preview.</b> These numbers are invented to show how the charts work. Nothing here is saved or synced. <button class="ghost" data-act="demo-off" type="button">Exit preview</button></div>` : "")
+  v.innerHTML = placeBanner() + keptBanner() + (S.demo ? `<div class="banner info" style="margin-bottom:12px"><b>Sample data preview.</b> These numbers are invented to show how the charts work. Nothing here is saved or synced. <button class="ghost" data-act="demo-off" type="button">Exit preview</button></div>` : "")
     + (READY ? `<div class="banner info" style="margin-bottom:12px"><b>Your workbook is ready.</b> Tap Save to Files, then pick your OneDrive folder and replace the old copy. <button class="ghost" data-act="share-ready" type="button">Save to Files</button></div>` : "")
     + views[S.ui.tab]();
   if (S.ui.tab === "progress") drawProgressChart();
   if (S.ui.tab === "insights") drawInsightCharts();
+  document.body.classList.toggle("fx-on", !!v.querySelector(".fx"));
+  v.querySelectorAll(".fx-step input").forEach(fxFit);
+  tick();
 }
+// Long numbers shrink to fit their box instead of being cut off
+function fxFit(el){ el.style.fontSize = ""; let s = parseFloat(getComputedStyle(el).fontSize) || 40; while (el.scrollWidth > el.clientWidth + 1 && s > 20) { s -= 2; el.style.fontSize = s + "px"; } }
 
 // ---------- TRAIN ----------
 function viewTrain(){
@@ -945,24 +1108,31 @@ function viewTrain(){
   const nd = nextDay();
   const recent = new Set(allSessions().filter(s => dnum(date) - dnum(s.date) < cycleLen() && s.date <= date).map(s => s.day));
   const strip = program().map(d => `<button type="button" class="dchip ${d.rest ? "rest" : ""} ${d.day === nd ? "next" : ""}" data-day="${d.day}" aria-pressed="${d.day === day.day}"><b>D${d.day}${recent.has(d.day) ? '<i class="tick" title="Done this cycle"></i>' : ""}</b><span>${esc(d.rest ? "Rest" : d.name)}</span></button>`).join("");
-  let h = `<section class="dayhead">
+  const head = `<section class="dayhead">
     <div class="eyebrow">Week ${Math.min(wk, weeks)} of ${weeks} · Day ${day.day} of ${cycleLen()}${isDeload(date) ? " · Deload" : ""}</div>
     <h1>${esc(day.rest ? "Rest day" : day.name)}</h1>
     <div class="blockbar" aria-hidden="true"><i style="width:${Math.max(1, Math.min(100, (dnum(date) - dnum(blockStart()) + 1) / (weeks * 7) * 100))}%"></i></div>
-    <div class="meta"><label class="pill" style="cursor:pointer">Date <input type="date" id="pickdate" value="${date}" style="border:0;background:transparent;font-size:13px;padding:0;width:128px"></label>
+    <div class="meta"><label class="pill" style="cursor:pointer">Date <input type="date" id="pickdate" value="${date}" style="border:0;background:transparent;font-size:16px;padding:0;width:150px;min-height:32px"></label>
     ${day.rest ? "" : `<span>${day.ex.length} exercises · ${day.ex.reduce((a,e)=>a+e.sets.length,0)} sets</span>`}
     ${ctx.readiness.ratio ? `<span class="pill ${ctx.readiness.factor < 1 ? "err" : ctx.readiness.ratio > 1.05 ? "ok" : ""}"><i class="dot"></i>Readiness ${Math.round(ctx.readiness.ratio*100)}%</span>` : ""}</div>
   </section><div class="daystrip" role="group" aria-label="Cycle day">${strip}</div>`;
+  const oneSet = S.settings.trainView !== "list";
+  let h = (oneSet && S.ui.whole && !day.rest ? `<button type="button" class="fx-day" data-act="fx-one" style="margin-bottom:12px"><b>&larr;</b><span>Back to one set at a time</span></button>` : "") + head;
+  let bn = "";
   if (day.rest) {
     h += `<div class="empty"><b>Recovery is part of the program.</b>Day ${day.day} is a scheduled rest day. Tap another day above if you are training anyway.</div>`;
     return h;
   }
-  if (!XL.buf && !allSets().length && !S.demo) h += `<div class="banner info" style="margin-top:4px"><b>Connect your workbook.</b> Tap Connect workbook to load your program and history from Workout Tracker.xlsx. Starting fresh, just log; Save creates the Excel file. <button class="ghost" type="button" data-act="open">Connect workbook</button></div>`;
+  if (!XL.buf && !allSets().length && !S.demo) bn += `<div class="banner info" style="margin-top:4px"><b>Connect your workbook.</b> Tap Connect workbook to load your program and history from Workout Tracker.xlsx. Starting fresh, just log; Save creates the Excel file. <button class="ghost" type="button" data-act="open">Connect workbook</button></div>`;
   const flags = [...new Set(day.ex.map(e => e.note).filter(n => /partial|assumed|not visible/i.test(n)))];
-  flags.forEach(f => h += `<div class="banner" style="margin-top:4px">${esc(f)}</div>`);
-  if (ctx.readiness.factor < 1) h += `<div class="banner bad" style="margin-top:8px"><b>Readiness is low today.</b> Your sets are coming in about ${Math.round((1 - ctx.readiness.ratio)*100)}% under plan, so the rest of today's suggestions are 5% lighter. Keep the effort honest and the reps clean.</div>`;
-  else if (ctx.readiness.ratio > 1.06) h += `<div class="banner good" style="margin-top:8px"><b>Strong day.</b> You are beating the plan by ${Math.round((ctx.readiness.ratio - 1)*100)}%. Take the extra reps; the next session's loads will move up.</div>`;
-  h += `<div class="stack" style="margin-top:12px">`;
+  flags.forEach(f => bn += `<div class="banner" style="margin-top:4px">${esc(f)}</div>`);
+  // sets from earlier days that are still only on this phone
+  const waiting = S.demo ? [] : unsavedSets().filter(r => r.date < todayISO());
+  if (waiting.length) bn += `<div class="banner" style="margin-top:4px"><b>${waiting.length} set${waiting.length === 1 ? "" : "s"} from earlier days ${waiting.length === 1 ? "is" : "are"} only on this phone.</b> Save the workbook to put ${waiting.length === 1 ? "it" : "them"} in Excel. <button class="ghost" type="button" data-act="save">Save workbook</button></div>`;
+  if (ctx.readiness.factor < 1) bn += `<div class="banner bad" style="margin-top:8px"><b>Readiness is low today.</b> Your sets are coming in about ${Math.round((1 - ctx.readiness.ratio)*100)}% under plan, so the rest of today's suggestions are 5% lighter. Keep the effort honest and the reps clean.</div>`;
+  else if (ctx.readiness.ratio > 1.06) bn += `<div class="banner good" style="margin-top:8px"><b>Strong day.</b> You are beating the plan by ${Math.round((ctx.readiness.ratio - 1)*100)}%. Take the extra reps; the next session's loads will move up.</div>`;
+  if (oneSet && !S.ui.whole) return viewFocus(day, date, ctx, sess, head, bn) + trainTail(day, date, sess);
+  h += bn + `<div class="stack" style="margin-top:12px">`;
   let i = 0;
   while (i < day.ex.length) {
     const ex = day.ex[i];
@@ -972,6 +1142,10 @@ function viewTrain(){
     } else { h += exCard(ex, ctx, sess); i++; }
   }
   h += `</div>`;
+  return h + trainTail(day, date, sess);
+}
+function trainTail(day, date, sess){
+  let h = "";
   const done = day.ex.reduce((a,e) => a + e.sets.filter(s => recAt(keyOf(date, day.day, e.no, s.no))).length, 0);
   const tot = day.ex.reduce((a,e) => a + e.sets.length, 0);
   const vol = allSets().filter(r => r.date === date && r.day === day.day).reduce((a,x) => a + (x.w > 0 ? x.w*x.reps : 0) + (x.dw > 0 ? x.dw*(x.dr||0) : 0), 0);
@@ -986,11 +1160,16 @@ function exCard(ex, ctx, sess){
   const hist = sessionsFor(ex.n, ctx.sid); const last = hist[hist.length - 1];
   const fcOn = sess && (sess.forms || []).includes(ex.no);
   const lastTxt = last ? `Last ${fmtDate(last.date)}: ${last.sets.filter(s => s.t !== "W").map(s => `${fmtW(s.w)}×${s.reps}`).join(", ")}${last.best ? ` · est. max ${Math.round(last.best)}` : ""}` : "No history yet";
+  const tr = exTrend(ex.n);
+  // in Whole day (reached from the one-set screen) a finished exercise folds to one line
+  const recs = ex.sets.map(s => recAt(keyOf(ctx.date, ctx.day.day, ex.no, s.no)));
+  if (S.ui.whole && S.settings.trainView !== "list" && recs.every(Boolean) && S.ui.openEx !== ex.no && !(S.ui.editing && S.ui.editing.split("|")[2] === String(ex.no)))
+    return `<article class="ex" id="ex-${ex.no}"><div class="exhead"><div class="exno">${ex.no}</div><div style="min-width:0"><h2>${esc(ex.n)}</h2><div class="mini">All ${recs.length} sets logged: ${esc(recs.map(r => `${fmtW(r.w)}×${r.reps}`).join(", "))}</div></div><button type="button" class="ghost" data-act="openex" data-ex="${ex.no}">Show</button></div></article>`;
   return `<article class="ex" id="ex-${ex.no}">
     <div class="exhead"><div class="exno">${ex.no}</div>
       <div style="min-width:0"><h2>${esc(ex.n)}</h2>
         <div class="mus">${esc(ex.p.join(", "))}${ex.s.length ? ` <span style="color:var(--faint)">+ ${esc(ex.s.join(", "))}</span>` : ""}${ex.each ? " · each side" : ""}</div>
-        <div class="mini">${esc(lastTxt)}</div></div>
+        <div class="mini">${esc(lastTxt)}${tr ? " · " + esc(tr) : ""}</div></div>
       <button type="button" class="fc" data-act="form" data-ex="${ex.no}" aria-pressed="${!!fcOn}" title="Completed form check"><span class="box"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>Form</button>
     </div>
     ${ex.note && !/partial|assumed|not visible/i.test(ex.note) ? `<div class="exnote">${esc(ex.note)}</div>` : ""}
@@ -1014,7 +1193,8 @@ function setRow(ex, set, ctx){
   const sg = sugFor(ctx, ex, set);
   const d = S.draft[key] || {};
   const rirSel = d.rir == null ? (rec ? rec.rir : null) : d.rir;
-  const wv = rec ? rec.w : "", rv = rec ? rec.reps : "";
+  const dv = (k, v) => d[k] != null ? d[k] : v;
+  const wv = esc(dv("w", rec ? rec.w : "")), rv = esc(dv("r", rec ? rec.reps : ""));
   const sugTxt = eq === "bw" ? `${sg.reps} reps` : sg.w != null ? `${fmtW(sg.w)} × ${sg.reps}${sg.drop ? ` → ${fmtW(sg.drop.w)} × ${sg.drop.lo}-${sg.drop.hi}` : ""}` : "Find your load";
   const pl = plates(sg.w, eq);
   let h = `<div class="set t-${set.t}${isNext ? " upnext" : ""}" data-setkey="${esc(key)}">${lab}
@@ -1026,12 +1206,105 @@ function setRow(ex, set, ctx){
       <button type="button" class="logbtn" data-act="log" data-ex="${ex.no}" data-set="${set.no}" aria-label="Log set"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></button>
     </div>`;
   if (set.t === "D") h += `<div class="droprow"><span class="arrow">Drop</span>
-      <div class="stepper"><button type="button" data-step="dw" data-key="${esc(key)}" data-d="-1">−</button><label><input id="dw_${id}" inputmode="decimal" placeholder="${sg.drop ? fmtW(sg.drop.w) : ""}" value="${rec ? rec.dw : ""}" aria-label="Drop weight"><small>${unit}</small></label><button type="button" data-step="dw" data-key="${esc(key)}" data-d="1">+</button></div>
-      <div class="stepper"><button type="button" data-step="dr" data-key="${esc(key)}" data-d="-1">−</button><label><input id="dr_${id}" inputmode="numeric" placeholder="${tg.drop ? tg.drop[0] + "-" + tg.drop[1] : ""}" value="${rec ? rec.dr : ""}" aria-label="Drop reps"><small>reps</small></label><button type="button" data-step="dr" data-key="${esc(key)}" data-d="1">+</button></div></div>`;
-  if (tg.partials) h += `<div class="partrow">Partials after failure <input id="pt_${id}" inputmode="numeric" placeholder="0" aria-label="Partial reps" value="${rec && rec.note ? (rec.note.match(/\d+/)||[""])[0] : ""}"></div>`;
+      <div class="stepper"><button type="button" data-step="dw" data-key="${esc(key)}" data-d="-1">−</button><label><input id="dw_${id}" inputmode="decimal" placeholder="${sg.drop ? fmtW(sg.drop.w) : ""}" value="${esc(dv("dw", rec ? rec.dw : ""))}" aria-label="Drop weight"><small>${unit}</small></label><button type="button" data-step="dw" data-key="${esc(key)}" data-d="1">+</button></div>
+      <div class="stepper"><button type="button" data-step="dr" data-key="${esc(key)}" data-d="-1">−</button><label><input id="dr_${id}" inputmode="numeric" placeholder="${tg.drop ? tg.drop[0] + "-" + tg.drop[1] : ""}" value="${esc(dv("dr", rec ? rec.dr : ""))}" aria-label="Drop reps"><small>reps</small></label><button type="button" data-step="dr" data-key="${esc(key)}" data-d="1">+</button></div></div>`;
+  if (tg.partials) h += `<div class="partrow">Partials after failure <input id="pt_${id}" inputmode="numeric" placeholder="0" aria-label="Partial reps" value="${esc(dv("pt", rec && rec.note ? (rec.note.match(/\d+/)||[""])[0] : ""))}"></div>`;
   if (set.t !== "W" && eq !== "bw") h += `<div class="rirrow"><span class="lbl">Reps left</span>${[0,1,2,3].map(n => `<button type="button" data-act="rir" data-key="${esc(key)}" data-v="${n}" aria-pressed="${rirSel !== "" && rirSel != null && +rirSel === n}">${n === 3 ? "3+" : n}</button>`).join("")}<span>Target ${RIR_T[set.t]}</span></div>`;
   if (rec) h += `<div style="display:flex;gap:8px"><button class="ghost" type="button" data-act="cancel">Cancel</button><button class="ghost danger" type="button" data-act="del" data-key="${esc(key)}">Delete set</button></div>`;
   return h + `</div>`;
+}
+
+// ---------- TRAIN, one set at a time (1.6) ----------
+// The day as steps: a single set, or one round of a superset (every exercise of the group at that set number)
+function daySteps(day){
+  const out = [], seen = new Set();
+  day.ex.forEach(e => {
+    if (seen.has(e.no)) return;
+    const g = e.ss ? day.ex.filter(x => x.ss === e.ss) : [e];
+    g.forEach(x => seen.add(x.no));
+    const n = Math.max(...g.map(x => x.sets.length));
+    for (let i = 0; i < n; i++) { const items = g.filter(x => x.sets[i]).map(x => ({ex:x, set:x.sets[i]})); out.push(g.length > 1 && items.length > 1 ? {ss:e.ss, round:i + 1, rounds:n, items} : {items}); }
+  });
+  return out;
+}
+const fxOn = () => S.ui.tab === "train" && S.settings.trainView !== "list" && !S.ui.whole;
+function fxIndex(day){
+  const steps = daySteps(day);
+  if (S.ui.fstep != null) return Math.min(S.ui.fstep, steps.length);
+  const a = steps.findIndex(s => s.items.some(x => !recAt(keyOf(S.ui.date, day.day, x.ex.no, x.set.no))));
+  return a < 0 ? steps.length : a;
+}
+// "up 4.0% over 10 sessions", or how long since the last best
+function exTrend(name){
+  const ss = sessionsFor(name).filter(s => s.best > 0); if (ss.length < 3) return "";
+  let best = 0, since = 0; ss.forEach(s => { if (s.best > best * 1.001) { best = s.best; since = 0; } else since++; });
+  if (since >= 3) return `no new best in ${since} sessions`;
+  const w = ss.slice(-10), p = (w[w.length-1].best / w[0].best - 1) * 100;
+  return `${p >= 0 ? "up" : "down"} ${Math.abs(p).toFixed(1)}% over ${w.length} sessions`;
+}
+function viewFocus(day, date, ctx, sess, head, bn){
+  const steps = daySteps(day), order = setOrder(day), tot = order.length;
+  const isDone = x => !!recAt(keyOf(date, day.day, x.ex.no, x.set.no));
+  const done = order.filter(isDone).length, si = fxIndex(day), step = steps[si];
+  const auto = steps.findIndex(s => s.items.some(x => !isDone(x)));
+  let h = (S.ui.dayOpen ? head : "") + `<div class="fx"${S.ui.dayOpen ? ' style="margin-top:12px"' : ""}>`;
+  const cur = step ? (step.items.find(x => !isDone(x)) || step.items[0]) : null;
+  const pos = cur ? order.findIndex(x => x.ex.no === cur.ex.no && x.set.no === cur.set.no) + 1 : tot;
+  const exIdx = cur ? day.ex.findIndex(e => e.no === cur.ex.no) + 1 : day.ex.length;
+  h += `<div class="fx-pos"><b>${!step ? "All sets logged" : step.ss ? `Superset ${esc(step.ss)} · round ${step.round} of ${step.rounds}` : `Set ${pos} of ${tot}`}</b></div>
+    <div class="fx-where"><button type="button" class="fx-dbtn" data-act="fx-day" aria-expanded="${!!S.ui.dayOpen}" aria-label="Day ${day.day}. Change the day or date">D${day.day} ${S.ui.dayOpen ? "&#9650;" : "&#9660;"}</button><span>${esc(day.name)}${isDeload(date) ? " · Deload" : ""}${date !== todayISO() ? " · " + esc(fmtDate(date)) : ""} · ${step && step.ss ? `set ${pos} of ${tot} · ` : ""}exercise ${exIdx} of ${day.ex.length} · ${done} done</span></div>`;
+  const now = new Set(step ? step.items.map(x => x.ex.no + "|" + x.set.no) : []);
+  h += `<div class="fx-strip" role="img" aria-label="${done} of ${tot} sets done">${day.ex.map(e => `<div class="g${e.ss ? " ss" : ""}" style="flex-grow:${e.sets.length}">${e.sets.map(s => `<i class="${recAt(keyOf(date, day.day, e.no, s.no)) ? "done" : now.has(e.no + "|" + s.no) ? "now" : ""}"></i>`).join("")}</div>`).join("")}</div>`;
+  h += `<div class="fx-timer" id="fx-timer" hidden><div class="t" id="fx-t"></div><button type="button" data-act="t-add">+15s</button><button type="button" data-act="t-skip">Done</button><div class="l" id="fx-l"></div></div>`;
+  if (!step) h += `<div class="fx-card"><div class="fx-name">Day done</div><div class="fx-last">All ${tot} sets are logged. Add your notes below, then Finish session and Save workbook.</div></div>`;
+  else {
+    const open = step.items.filter(x => !isDone(x));
+    h += `<div class="fx-card${step.ss ? " ssc" : ""}">${step.items.map((x, i) => fxSet(x.ex, x.set, ctx, step, i)).join(step.ss ? `<div class="fx-then">Straight on, no rest</div>` : "")}
+      ${step.ss && open.length ? `<div class="fx-go${talkOn() ? "" : " nomic"}">${talkOn() ? `<button type="button" class="fx-mic" data-talk="${esc(keyOf(date, day.day, open[0].ex.no, open[0].set.no))}" aria-label="Press to talk for ${esc(open[0].ex.n)}">${MIC_SVG}</button>` : ""}<button type="button" class="fx-log" data-act="fx-logall">${open.length === 1 ? "Log" : `Log ${open.length === 2 ? "both" : "all " + open.length}`}${restOn() ? " and rest" : ""}</button></div>` : ""}</div>`;
+  }
+  const nxt = steps[si + 1];
+  h += `<div class="fx-next">${S.ui.fstep != null && si !== (auto < 0 ? steps.length : auto) ? `<button type="button" class="ghost" data-act="fx-cur">Go to the current set</button>` : esc(!step ? "" : nxt ? `Next: ${nxt.ss ? `Superset ${nxt.ss}, round ${nxt.round}` : `${nxt.items[0].ex.n}, set ${nxt.items[0].set.no}`}` : "Last one of the day")}</div>
+    <div class="fx-nav"><button type="button" data-act="fx-back" ${si <= 0 ? "disabled" : ""}>&larr; Back</button><button type="button" data-act="fx-fwd" ${si >= steps.length ? "disabled" : ""}>Forward &rarr;</button><button type="button" data-act="fx-whole">Whole day</button></div>${bn}</div>`;
+  return h;
+}
+function fxSet(ex, set, ctx, step, i){
+  const key = keyOf(ctx.date, ctx.day.day, ex.no, set.no), id = kStr(key), rec = recAt(key), pair = !!step.ss;
+  const tg = parseTarget(set.target, set.t), eq = equip(ex.n), unit = S.settings.unit;
+  const hist = sessionsFor(ex.n, ctx.sid), last = hist[hist.length - 1], tr = exTrend(ex.n), mus = (ex.p || [])[0] || "";
+  const lastSets = last ? last.sets.filter(s => s.t !== "W").map(s => `${fmtW(s.w)}×${s.reps}`).join(", ") : "";
+  let h = `<div class="fx-pair" data-setkey="${esc(key)}"><div class="fx-name">${esc(ex.n)}</div>
+    <div class="fx-sub">${pair ? `<span class="chip" style="background:var(--ss);color:#fff">${i === 0 ? "First" : "Then"}</span>` : ""}<span class="chip t-${set.t}">${TYPES[set.t].name}</span><span>Set ${set.no} of ${ex.sets.length} · ${esc(set.target)}${pair ? "" : " reps"}${ex.each ? " · each side" : ""}</span></div>
+    <button type="button" class="fx-last" data-act="goscore" data-m="${esc(mus)}" data-n="${esc(ex.n)}">${last ? `Last ${esc(fmtDate(last.date))}: <b>${esc(lastSets || "warm-ups only")}</b>` : "No history yet"}${tr ? ` · ${esc(tr)}` : ""}</button>`;
+  if (rec && S.ui.editing !== key) {
+    const v = e1(rec.w, rec.reps, rec.rir);
+    return h + `<div class="logged"><div><div class="fx-done">${fmtW(rec.w)}${rec.w !== "" ? ` <small>${unit}</small>` : ""} × ${rec.reps}${rec.dr !== "" && rec.dr != null ? ` <span style="color:var(--d)">→ ${fmtW(rec.dw)} × ${rec.dr}</span>` : ""}</div>
+      <div class="sub">Logged${rec.rir !== "" ? ` · ${rec.rir} left` : ""}${v && set.t !== "W" ? ` · est. max ${Math.round(v)}` : ""}${rec.note ? " · " + esc(rec.note) : ""}${isPR(rec) ? ' · <span class="badge pr">PR</span>' : ""}</div></div>
+      <div class="acts"><button class="ghost" type="button" data-act="edit" data-key="${esc(key)}">Edit</button></div></div></div>`;
+  }
+  const sg = sugFor(ctx, ex, set), d = S.draft[key] || {};
+  const dv = (k, recV, sugV) => esc(d[k] != null ? d[k] : rec ? (recV ?? "") : sugV != null ? sugV : "");
+  const stp = (kind, pre, v, lbl, small, mode, ph) => `<div class="fx-step"><button type="button" data-step="${kind}" data-key="${esc(key)}" data-d="-1" aria-label="Less ${lbl}">−</button><label><input id="${pre}${id}" inputmode="${mode}" autocomplete="off" enterkeyhint="done" value="${v}" placeholder="${esc(ph)}" aria-label="${lbl}"><small>${esc(small)}</small></label><button type="button" data-step="${kind}" data-key="${esc(key)}" data-d="1" aria-label="More ${lbl}">+</button></div>`;
+  const wBox = eq === "bw" ? `<div class="fx-step" style="grid-template-columns:1fr"><label><input disabled value="BW" aria-label="Bodyweight"><small>bodyweight</small></label></div>` : stp("w", "w_", dv("w", rec && rec.w, sg.w), "weight", eq === "assist" ? "assist −, added +" : unit, "decimal", "0");
+  const rBox = stp("r", "r_", dv("r", rec && rec.reps, sg.reps ?? tg.lo), "reps", "reps", "numeric", String(tg.lo));
+  h += pair ? `<div class="fx-two">${wBox}${rBox}</div>` : wBox + rBox;
+  if (!pair && sg.why) { const pl = plates(sg.w, eq); h += `<div class="fx-why">${esc(sg.why)}${pl ? ` ${esc(pl)}.` : ""}</div>`; }
+  if (set.t === "D") h += `<div class="fx-lab">Drop: strip the weight, keep going</div><div class="fx-two">${stp("dw", "dw_", dv("dw", rec && rec.dw, sg.drop ? sg.drop.w : null), "drop weight", unit, "decimal", "0")}${stp("dr", "dr_", dv("dr", rec && rec.dr, null), "drop reps", "reps", "numeric", tg.drop ? tg.drop[0] + "-" + tg.drop[1] : "")}</div>`;
+  if (tg.partials) h += `<div class="partrow" style="font-size:16px">Partials after failure <input id="pt_${id}" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Partial reps" style="width:88px;font-size:20px;min-height:44px" value="${dv("pt", rec && rec.note ? (rec.note.match(/\d+/) || [""])[0] : "", null)}"></div>`;
+  const logB = `<button type="button" class="fx-log" data-act="log" data-ex="${ex.no}" data-set="${set.no}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>${rec ? "Save" : pair ? "Log" : "Log set"}</button>`;
+  const hasRir = set.t !== "W" && eq !== "bw";
+  // in a superset round each exercise keeps to a few rows: reps left and its own Log share one
+  if (hasRir) { const rs = d.rir == null ? (rec ? rec.rir : null) : d.rir;
+    h += `<div class="fx-lab${pair ? " sm" : ""}">Reps left in the tank · target ${RIR_T[set.t]}</div><div class="fx-rir${pair ? " five" : ""}">${[0,1,2,3].map(n => `<button type="button" data-act="rir" data-key="${esc(key)}" data-v="${n}" aria-pressed="${rs !== "" && rs != null && +rs === n}">${n === 3 ? "3+" : n}</button>`).join("")}${pair ? logB : ""}</div>`; }
+  const mic = talkOn() && !rec;
+  if (!pair) h += `<div class="fx-go${mic ? "" : " nomic"}">${mic ? `<button type="button" class="fx-mic" data-talk="${esc(key)}" aria-label="Press to talk for this set">${MIC_SVG}</button>` : ""}${logB}</div>`;
+  else if (!hasRir) h += logB;
+  if (rec) h += `<div style="display:flex;gap:8px"><button class="ghost" type="button" data-act="cancel">Cancel</button><button class="ghost danger" type="button" data-act="del" data-key="${esc(key)}">Delete set</button></div>`;
+  return h + `</div>`;
+}
+function fxLogAll(){
+  const day = dayOf(S.ui.day), step = daySteps(day)[fxIndex(day)]; if (!step) return;
+  draftAll();
+  for (const x of step.items) { if (recAt(keyOf(S.ui.date, day.day, x.ex.no, x.set.no))) continue; if (logSet(x.ex, x.set) !== true) break; }
 }
 
 // ---------- PROGRAM ----------
@@ -1200,6 +1473,7 @@ function viewInsights(){
     <div class="tile"><div class="k">Hard sets this week</div><div class="v">${Math.round(cur.sets)}</div><div class="s">warm-ups excluded</div></div>
     <div class="tile"><div class="k">Volume this week</div><div class="v">${Math.round(cur.vol/1000)}k</div><div class="s">${S.settings.unit} × reps</div></div></div>`;
   h += deloadAdvice(wkNow, stalls, sessionsAll);
+  h += scorecard();
   h += `<section class="section"><h3>Block calendar</h3><div class="panel">${heatmap(weeks)}</div></section>`;
   h += `<section class="section"><h3>Weekly volume</h3><div class="panel"><div class="chartbox" id="volchart"></div></div></section>`;
   h += `<section class="section"><h3>Hard sets per muscle · week ${wkNow}</h3><div class="panel stack">
@@ -1211,6 +1485,87 @@ function viewInsights(){
   h += `<section class="section"><h3>Recent PRs</h3><div class="panel list">${prs.length ? prs.map(p => `<div class="li"><span class="num" style="min-width:56px;font-size:16px">${fmtDate(p.date)}</span><span class="grow">${esc(p.n)}</span><span class="num" style="font-size:16px">${Math.round(p.v)} <span style="color:var(--good)">+${Math.round(p.gain)}</span></span></div>`).join("") : `<div class="li"><span class="muted small">PRs appear after a lift has two sessions.</span></div>`}</div></section>`;
   h += volumeAudit(plan);
   return h;
+}
+// ---------- body part scorecard (1.6): growing, holding or slipping over the last 10 workouts, and what to do ----------
+function musOf(name){ const k = "m:" + name; if (MEMO[k]) return MEMO[k]; const e = findEx(name) || musclesFor(name); return MEMO[k] = {p:e.p || [], s:e.s || []}; }
+const SC_WINDOW = 10, SC_MIN = 4;
+function scoreFor(m){
+  const names = exerciseNames().filter(n => musOf(n).p.includes(m));
+  const byS = new Map();
+  names.forEach(n => sessionsFor(n).forEach(s => { if (!byS.has(s.sid)) byS.set(s.sid, {sid:s.sid, date:s.date, lifts:[]}); byS.get(s.sid).lifts.push({n, s}); }));
+  const all = [...byS.values()].sort((a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  const win = all.slice(-SC_WINDOW), prev = all.slice(-2 * SC_WINDOW, -SC_WINDOW);
+  const o = {m, n:win.length, total:all.length, lifts:[], trend:null, rate:null, ratePrev:null, sinceBest:null, sets:0, plan:plannedVolume(program())[m] || 0, effort:null, hit:null, cons:null, gap:0};
+  if (!win.length) { o.verdict = "new"; o.advice = "No workouts logged for this body part yet."; return o; }
+  // strength trend: each lift's first against its latest session best inside the window, then the middle one
+  const trendOf = ws => {
+    const ch = [];
+    names.forEach(n => { const bs = ws.flatMap(w => w.lifts.filter(l => l.n === n && l.s.best > 0).map(l => l.s.best)); if (bs.length >= 2) ch.push({n, pct:bs[bs.length-1] / bs[0] - 1, k:bs.length, from:bs[0], to:bs[bs.length-1]}); });
+    if (!ch.length) return null;
+    const v = ch.map(c => c.pct).sort((a,b) => a - b), mid = v.length >> 1;
+    return {pct: v.length % 2 ? v[mid] : (v[mid-1] + v[mid]) / 2, lifts:ch};
+  };
+  const weeksOf = ws => Math.max(1, (dnum(ws[ws.length-1].date) - dnum(ws[0].date)) / 7);
+  const tr = trendOf(win);
+  if (tr) { o.trend = tr.pct; o.lifts = tr.lifts; o.rate = tr.pct / weeksOf(win); }
+  const tp = prev.length >= SC_MIN ? trendOf(prev) : null; if (tp) o.ratePrev = tp.pct / weeksOf(prev);
+  let lastBest = "";
+  names.forEach(n => { let best = 0; sessionsFor(n).forEach((s, i) => { if (s.best > best * 1.001) { if (i > 0 && s.date > lastBest) lastBest = s.date; best = s.best; } }); });
+  if (lastBest) o.sinceBest = Math.max(0, dnum(todayISO()) - dnum(lastBest));
+  const d0 = win[0].date, d1 = win[win.length-1].date; let hard = 0, eff = 0, effN = 0, hit = 0, hitN = 0;
+  for (const r of allSets()) {
+    if (r.date < d0 || r.date > d1) continue;
+    const mm = musOf(r.ex), share = mm.p.includes(m) ? 1 : mm.s.includes(m) ? 0.5 : 0; if (!share) continue;
+    hard += (HARD[r.t] || 0) * (r.t === "D" && !(r.dr > 0) ? 1/1.5 : 1) * share;
+    if (share < 1 || r.t === "W") continue;
+    if (r.rir !== "" && r.rir != null) { effN++; if (+r.rir <= RIR_T[r.t]) eff++; }
+    if (r.sw > 0 && r.sr > 0 && r.w > 0) { const a = e1(r.w, r.reps, r.rir === "" || r.rir == null ? RIR_T[r.t] : r.rir), p = e1(r.sw, r.sr, RIR_T[r.t]); if (a && p) { hitN++; if (a >= p * 0.98) hit++; } }
+  }
+  o.sets = hard / Math.max(1, (dnum(d1) - dnum(d0) + 7) / 7);
+  if (effN >= 5) o.effort = eff / effN; o.effN = effN;
+  if (hitN >= 5) o.hit = hit / hitN; o.hitN = hitN;
+  const per = program().filter(d => d.ex.some(e => e.p.includes(m))).length / cycleLen() * 28;
+  o.done28 = all.filter(w => { const a = dnum(todayISO()) - dnum(w.date); return a >= 0 && a < 28; }).length; o.per28 = per;
+  if (per > 0 && dnum(todayISO()) - dnum(all[0].date) >= 27) o.cons = o.done28 / per;
+  for (let i = 1; i < win.length; i++) o.gap = Math.max(o.gap, dnum(win[i].date) - dnum(win[i-1].date));
+  o.from = d0; o.to = d1;
+  o.verdict = win.length < SC_MIN ? "new" : o.trend == null ? "none" : o.trend > 0.015 ? "up" : o.trend < -0.015 ? "down" : "flat";
+  o.advice = scoreAdvice(o);
+  return o;
+}
+const pc0 = x => Math.round(x * 100) + "%";
+function scoreAdvice(o){
+  if (o.verdict === "new") return `Needs ${SC_MIN - o.n} more workout${SC_MIN - o.n === 1 ? "" : "s"} before there is a verdict.`;
+  if (o.verdict === "none") return "Bodyweight work only, so there is no load to track here.";
+  if (o.verdict === "up") return o.ratePrev > 0 && o.rate < o.ratePrev * 0.5 ? "Still growing, at less than half the earlier pace. Nothing to change yet." : "Growing. Change nothing.";
+  if (o.cons != null && o.cons < 0.75) return `Consistency is the gap: ${o.done28} of about ${Math.round(o.per28)} planned workouts in the last 4 weeks. Get the sessions in before changing the program.`;
+  if (o.hit != null && o.hit < 0.6) return `Recovery looks short: ${pc0(o.hit)} of sets met the plan. Take a deload week, or drop a set.`;
+  if (o.effort != null && o.effort < 0.6) return `Sets are stopping early: ${pc0(o.effort)} reached the target reps left. Push closer to it before adding work.`;
+  if (o.sets < 10) return `Volume is light at ${o.sets.toFixed(1)} hard sets a week. Add one working set to a lift here.`;
+  if (o.sets > 20) return `Volume is high at ${o.sets.toFixed(1)} hard sets a week. Drop a set and see if strength comes back.`;
+  return o.verdict === "down" ? "Slipping with volume and effort in range. Take a deload week, then build back up." : "Holding with volume and effort in range. Try a different rep range, or swap one exercise.";
+}
+function scorecard(){
+  const ms = new Set(); program().forEach(d => d.ex.forEach(e => e.p.forEach(m => ms.add(m)))); exerciseNames().forEach(n => musOf(n).p.forEach(m => ms.add(m)));
+  const rank = {down:0, flat:1, up:2, none:3, "new":4}, lab = {down:["Slipping","down"], flat:["Holding","flat"], up:["Growing","up"], none:["No load","new"], "new":["Too early","new"]};
+  const rows = [...ms].map(scoreFor).sort((a,b) => rank[a.verdict] - rank[b.verdict] || (a.trend ?? 0) - (b.trend ?? 0));
+  if (!rows.length) return "";
+  const sign = x => (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
+  return `<section class="section"><h3>Body part scorecard</h3><div class="panel">
+    ${rows.map(o => `<details class="sc" id="sc-${kStr(o.m)}"><summary><div class="sc-top"><b>${esc(o.m)}</b>${o.trend != null && o.n >= SC_MIN ? `<span class="num">${sign(o.trend)}</span>` : ""}<span class="badge ${lab[o.verdict][1]}">${lab[o.verdict][0]}</span></div><div class="sc-adv">${esc(o.advice)}</div></summary>
+      ${o.n ? `<div class="sc-k">
+        <span>Workouts looked at</span><span>${o.n} of ${o.total} · ${esc(fmtDate(o.from))} to ${esc(fmtDate(o.to))}</span>
+        <span>Strength trend (estimated max)</span><span>${o.trend == null ? "needs 2 sessions of a lift" : sign(o.trend)}</span>
+        <span>Rate of gain a week</span><span>${o.rate == null ? "—" : sign(o.rate)}${o.ratePrev != null ? ` · before ${sign(o.ratePrev)}` : ""}</span>
+        <span>Days since a new best</span><span>${o.sinceBest == null ? "none yet" : o.sinceBest}</span>
+        <span>Hard sets a week</span><span>${o.sets.toFixed(1)} · plan ${o.plan.toFixed(1)}</span>
+        <span>Effort: sets at the target reps left</span><span>${o.effort == null ? `needs 5 sets with reps left (${o.effN || 0})` : pc0(o.effort)}</span>
+        <span>Sets that met the suggestion</span><span>${o.hit == null ? `needs 5 sets (${o.hitN || 0})` : pc0(o.hit)}</span>
+        <span>Workouts in the last 4 weeks</span><span>${o.done28} of about ${Math.round(o.per28)}</span>
+        <span>Longest gap between workouts</span><span>${o.gap} days</span></div>
+        ${o.lifts.length ? `<div class="sc-l list">${o.lifts.slice().sort((a,b) => a.pct - b.pct).map(l => `<div class="li"><span class="grow">${esc(l.n)}<br><span class="small muted">est. max ${Math.round(l.from)} to ${Math.round(l.to)} over ${l.k} sessions</span></span><span class="num" style="font-size:18px">${sign(l.pct)}</span><button class="ghost" type="button" data-act="goex" data-n="${esc(l.n)}">Trend</button></div>`).join("")}</div>` : ""}` : ""}
+    </details>`).join("")}
+    <p class="small muted" style="margin:10px 0 0">Each row looks at the last ${SC_WINDOW} workouts that trained that body part; every workout is kept. Growth here means strength: the estimated max of its lifts. A row needs ${SC_MIN} workouts before it gives a verdict. Tap a row for the numbers behind it.</p></div></section>`;
 }
 function deloadAdvice(wkNow, stalls, sessionsAll){
   const tracked = exerciseNames().filter(n => sessionsFor(n).filter(s => s.best > 0).length >= 4).length;
@@ -1282,12 +1637,24 @@ function viewSettings(){
     <label class="field"><span>Block length (weeks)</span><input id="s_weeks" inputmode="numeric" value="${esc(st.weeks)}"></label></div>
     <p class="small muted" style="margin:0">${st.start ? "" : `No start date set, so week 1 begins on your first logged session (${fmtDate(blockStart())}).`}</p>
     <div class="grid2"><label class="field"><span>Units</span><select id="s_unit"><option ${st.unit === "lb" ? "selected" : ""}>lb</option><option ${st.unit === "kg" ? "selected" : ""}>kg</option></select></label>
-    <label class="field"><span>Rest timer length</span><select id="s_rest">${[[0.75,"Shorter (75%)"],[1,"Standard"],[1.25,"Longer (125%)"]].map(([v,l]) => `<option value="${v}" ${+st.restScale === v ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+    <label class="field"><span>Rest timer length (when on)</span><select id="s_rest">${[[0.75,"Shorter (75%)"],[1,"Standard"],[1.25,"Longer (125%)"]].map(([v,l]) => `<option value="${v}" ${+st.restScale === v ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
   </div></section>
   <section class="section"><h3>Weight steps</h3><div class="panel stack">
     <div class="grid3">${[["barbell","Barbell"],["dumbbell","Dumbbell (each)"],["machine","Machine"],["cable","Cable"],["smith","Smith"],["assist","Assisted pull-up"]].map(([k,l]) => `<label class="field"><span>${l}</span><input id="i_${k}" inputmode="decimal" value="${esc(inc[k])}"></label>`).join("")}</div>
     <p class="small muted" style="margin:0">The smallest jump your gym allows. Suggestions round to these, and big lower-body lifts jump two steps when you beat the top of the range by 3+ reps.</p>
     <button class="btn" type="button" data-act="savesettings">Save settings</button>
+  </div></section>
+  <section class="section"><h3>Train screen</h3><div class="panel stack">
+    <div class="grid2"><label class="field"><span>Show the workout as</span><select id="s_view"><option value="focus" ${st.trainView !== "list" ? "selected" : ""}>One set at a time</option><option value="list" ${st.trainView === "list" ? "selected" : ""}>Whole day list</option></select></label>
+    <label class="field"><span>Text size</span><select id="s_text">${[[1,"Standard"],[1.1,"Large"],[1.2,"Extra large"]].map(([v,l]) => `<option value="${v}" ${(+st.textSize || 1) === v ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+    <label class="voiceswitch"><input type="checkbox" id="s_resttimer" ${st.restTimer === true ? "checked" : ""}>Rest timer after each set</label>
+    <p class="small muted" style="margin:0">The rest timer starts off. Switch it on when you train alone and want the countdown; with a group, rest is whatever the group takes. Its length is under Block.</p>
+    <p class="small muted" style="margin:0">One set at a time shows the set you are on in large type, with your place in the workout across the top. A superset shows both exercises of the round together. Whole day is one tap away from there. Text size makes every screen larger.</p>
+  </div></section>
+  <section class="section"><h3>Backup</h3><div class="panel stack">
+    <div class="grid2"><button class="btn sec" type="button" data-act="backup">Back up everything</button><button class="btn sec" type="button" data-act="restore">Restore a backup</button></div>
+    <input type="file" id="bkfile" accept=".json,application/json" hidden>
+    <p class="small muted" style="margin:0">Back up makes one file with every set, session and setting on this phone. Keep it in your OneDrive folder. Restore adds what a backup file has that this phone does not; it never removes or replaces anything here. The workbook is still the record; this is a spare.</p>
   </div></section>
   <section class="section"><h3>How suggestions work</h3><div class="panel stack small">
     <div><b>Double progression.</b> Each set has a rep range. Hit the top of it (with at least 1 rep in reserve on working sets) and the next session adds one weight step. Land inside the range and you keep the load and chase one more rep. Fall under the floor and the load drops about 4% per missing rep.</div>
@@ -1394,9 +1761,10 @@ function talkCtx(t){
 }
 function renderTalk(){
   const on = talkOn(), day = on ? dayOf(S.ui.day) : null, nx = day && !day.rest ? upNext(day, S.ui.date) : null, bar = $("#talkbar");
-  document.body.classList.toggle("has-talk", !!nx); bar.hidden = !nx;
   if (!on && TK.phase) talkClose();
-  if (!nx) { bar.innerHTML = ""; return; }
+  const show = !!nx && !fxOn(); // the one-set screen has its own mic beside Log set
+  document.body.classList.toggle("has-talk", show); bar.hidden = !show;
+  if (!show) { bar.innerHTML = ""; return; }
   const c = talkCtx(Object.assign({day}, nx));
   bar.innerHTML = `<button type="button" class="talkbtn" data-talk="${esc(nx.key)}">${MIC_SVG}<span><b>Press to talk</b><span>${esc(nx.ex.n)} · Set ${nx.set.no}${c.sugW != null ? ` · ${fmtW(c.sugW)} × ${c.sugReps}` : c.sugReps != null ? ` · ${c.sugReps} reps` : ""}</span></span></button>`;
 }
@@ -1472,9 +1840,10 @@ function talkFill(){
   const {t, p} = TK, id = kStr(t.key), put = (sel, v) => { const el = $(sel); if (el && v != null) el.value = v; };
   put("#w_" + id, p.w); put("#r_" + id, p.reps); put("#dw_" + id, p.dw); put("#dr_" + id, p.dr); put("#pt_" + id, p.partials);
   if (p.rir != null) { S.draft[t.key] = S.draft[t.key] || {}; S.draft[t.key].rir = p.rir; document.querySelectorAll(`[data-act=rir][data-key="${t.key}"]`).forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === p.rir))); }
+  draftSync(t.key); document.querySelectorAll(".fx-step input").forEach(fxFit);
 }
 function talkLog(){
-  const {t} = TK; talkFill(); talkClose();
+  const {t} = TK; S.ui.fstep = null; talkFill(); talkClose();
   logSet(t.ex, t.set);
   const n = $(".set.upnext"); if (n) n.scrollIntoView({block:"center", behavior:"smooth"});
 }
@@ -1526,6 +1895,41 @@ function recFromRow(r){ return {key:String(r[0]), at:String(r[1] instanceof Date
 function sessFromRow(r){ return {sid:String(r[0]), date:isoDate(r[1]), week:+r[2]||1, day:+r[3], dayName:String(r[4]||""), started:String(r[5]||""), finished:String(r[6]||""), forms:String(r[7]||"").split(",").map(x => +x.trim()).filter(Boolean), notes:String(r[8]||""), deload:String(r[9]||"")}; }
 function b64ToBuf(b){ const s = atob(b); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
 function setSync(state, msg){ S.sync.state = state; if (msg !== undefined) S.sync.msg = msg; renderSync(); }
+// A save or connect problem also shows where a phone can see it, since the status pill is hidden on narrow screens
+function syncSay(state, msg){ setSync(state, msg); if (msg) wtBar(`<div class="tbt">${esc(msg)}</div>`, state === "err" ? "bug" : "slow"); }
+// Sets on this phone that a connected workbook does not have are kept, never dropped without asking
+let KEPT = null;
+function keptBanner(){
+  if (!KEPT) return "";
+  const rs = KEPT.keys.map(k => S.sets[k]).filter(r => r && r.status !== "deleted"); if (!rs.length) { KEPT = null; return ""; }
+  const ds = rs.map(r => r.date).sort(), n = rs.length, span = ds[0] === ds[n-1] ? fmtDate(ds[0]) : `${fmtDate(ds[0])} to ${fmtDate(ds[n-1])}`;
+  return `<div class="banner" style="margin-bottom:12px"><b>${n} set${n === 1 ? "" : "s"} on this phone ${n === 1 ? "is" : "are"} not in ${esc(KEPT.name)}</b> (${esc(span)}). That workbook may be an older copy. ${n === 1 ? "The set was" : "The sets were"} kept and marked unsaved, so the next Save workbook adds ${n === 1 ? "it" : "them"}. If the workbook is right, remove ${n === 1 ? "it" : "them"} here. <span class="row-gap"><button class="ghost" type="button" data-act="kept-ok">Keep ${n === 1 ? "it" : "them"}</button><button class="ghost danger" type="button" data-act="kept-drop">Remove ${n} from this phone</button></span></div>`;
+}
+function keptDrop(){
+  if (!KEPT) return; const keys = KEPT.keys; KEPT = null; let n = 0;
+  const sids = new Set();
+  keys.forEach(k => { const r = S.sets[k]; if (r) { sids.add(sidOf(r.date, r.day)); delete S.sets[k]; n++; } });
+  const gone = new Set(keys); S.queue = S.queue.filter(q => !(q.k === "set" && gone.has(q.id)));
+  const live = new Set(Object.values(S.sets).map(r => sidOf(r.date, r.day)));
+  sids.forEach(sid => { if (S.sessions[sid] && !live.has(sid) && !S.sessions[sid].synced) { delete S.sessions[sid]; S.queue = S.queue.filter(q => !(q.k === "session" && q.id === sid)); } });
+  dataChanged(); save(); render(); toast(`${n} set${n === 1 ? "" : "s"} removed. This phone now matches the workbook.`);
+}
+// ---------- backup file (1.6): everything on this phone in one file; restore only ever adds ----------
+async function backupAll(){
+  const data = {app:"Workout Tracker", kind:"backup", version:APP_VERSION, made:new Date().toISOString(), sets:S.sets, sessions:S.sessions, settings:S.settings, program:S.programSrc === "sheet" ? S.program : null};
+  try { await deliverFile(`workout-tracker-backup-${todayISO()}.json`, new Blob([JSON.stringify(data)], {type:"application/json"})); toast("Backup file made. Keep it in your OneDrive folder."); }
+  catch(e) { if (!(e && e.code === "declined")) toast("A backup file could not be made here."); }
+}
+async function restoreFile(file){
+  let j; try { j = JSON.parse(await file.text()); } catch(e) { j = null; }
+  if (!j || j.app !== "Workout Tracker" || !j.sets || typeof j.sets !== "object") { syncSay("off", "That file is not a Workout Tracker backup, so nothing was changed."); return; }
+  let ns = 0, nn = 0;
+  for (const [k, r] of Object.entries(j.sets)) { if (S.sets[k] || !r || r.key !== k || !r.date || !r.ex || !(+r.reps > 0) || r.status === "deleted") continue; S.sets[k] = Object.assign({}, r, {synced:false}); enqueue("set", k); ns++; }
+  for (const [k, s] of Object.entries(j.sessions || {})) { if (S.sessions[k] || !s || s.sid !== k) continue; S.sessions[k] = Object.assign({}, s, {synced:false}); enqueue("session", k); nn++; }
+  if (!S.program && Array.isArray(j.program) && j.program.length) { S.program = j.program; S.programSrc = "sheet"; PROG = null; }
+  dataChanged(); save(); render();
+  toast(ns || nn ? `Restored ${ns} set${ns === 1 ? "" : "s"} and ${nn} session${nn === 1 ? "" : "s"} this phone did not have. Save workbook to put them in Excel.` : "This phone already has everything in that backup.");
+}
 function flush(){ renderSync(); } // changes wait in S.queue until the workbook is saved
 
 
@@ -1639,7 +2043,7 @@ async function deliverFile(name, blob){
     try { if (XL.handle.requestPermission && (await XL.handle.requestPermission({mode:"readwrite"})) !== "granted") throw new Error("denied"); const w = await XL.handle.createWritable(); await w.write(blob); await w.close(); return "inplace"; } catch(e) { /* fall through to a download */ }
   }
   // On iPhone the share sheet's Save to Files puts the workbook straight into the OneDrive folder.
-  if (IOS && !IN_CLAUDE && /\.xlsx$/i.test(name) && navigator.canShare) {
+  if (IOS && !IN_CLAUDE && /\.(xlsx|json)$/i.test(name) && navigator.canShare) {
     const file = new File([blob], name, {type:blob.type});
     if (navigator.canShare({files:[file]})) {
       try { await navigator.share({files:[file]}); return "shared"; }
@@ -1677,7 +2081,7 @@ async function openWorkbookNow(file){
     const buf = await file.arrayBuffer();
     const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf);
     const need = ["Program","Log","Sessions"].filter(n => !wb.getWorksheet(n));
-    if (need.length) { setSync("err", `That workbook has no ${need.join(", ")} tab, so it is not a Workout Tracker file.`); render(); return; }
+    if (need.length) { syncSay("err", `That workbook has no ${need.join(", ")} tab, so it is not a Workout Tracker file. Nothing was changed.`); render(); return; }
     // Program tab drives the app
     const p = programFromRows(sheetRows(wb.getWorksheet("Program")).map(r => r.map(v => v instanceof Date ? isoDate(v) : v)));
     if (p) { S.program = p; S.programSrc = "sheet"; PROG = null; }
@@ -1685,10 +2089,13 @@ async function openWorkbookNow(file){
     const pend = new Set(S.queue.filter(q => q.k === "set").map(q => q.id));
     const seen = new Set();
     for (const r of sheetRows(wb.getWorksheet("Log"))) { if (!r[0]) continue; const rec = recFromRow(r); seen.add(rec.key); if (pend.has(rec.key)) continue; const old = S.sets[rec.key] || {}; S.sets[rec.key] = Object.assign(rec, {synced:true, sw:old.sw, sr:old.sr}); }
-    for (const k of Object.keys(S.sets)) if (!seen.has(k) && !pend.has(k)) delete S.sets[k];
+    // A set this phone has and the workbook does not is kept and goes back on the unsaved list: the file may be an older copy
+    const kept = [], keptS = new Set();
+    for (const k of Object.keys(S.sets)) if (!seen.has(k) && !pend.has(k)) { const r = S.sets[k]; if (r.status === "deleted") delete S.sets[k]; else { kept.push(k); keptS.add(sidOf(r.date, r.day)); r.synced = false; enqueue("set", k); } }
     const pendS = new Set(S.queue.filter(q => q.k === "session").map(q => q.id)); const seenS = new Set();
     for (const r of sheetRows(wb.getWorksheet("Sessions"))) { if (!r[0]) continue; const s = sessFromRow(r); seenS.add(s.sid); if (pendS.has(s.sid)) continue; const old = S.sessions[s.sid] || {}; S.sessions[s.sid] = Object.assign(s, {synced:true, readiness:old.readiness}); }
-    for (const k of Object.keys(S.sessions)) if (!seenS.has(k) && !pendS.has(k)) delete S.sessions[k];
+    for (const k of Object.keys(S.sessions)) if (!seenS.has(k) && !pendS.has(k)) { if (keptS.has(k)) { S.sessions[k].synced = false; enqueue("session", k); } else delete S.sessions[k]; }
+    KEPT = kept.length ? {keys:kept, name:file.name} : null;
     const st = wb.getWorksheet("Settings");
     if (st) {
       const m = {}; sheetRows(st).forEach(r => { if (r[0]) m[String(r[0]).trim()] = r[1]; });
@@ -1699,9 +2106,10 @@ async function openWorkbookNow(file){
     }
     XL.buf = buf; XL.name = file.name; XL.openedAt = new Date().toISOString();
     await IDB.set("wb", {buf, name:file.name, openedAt:XL.openedAt, savedAt:XL.savedAt});
-    dataChanged(); save(); setSync("ok", ""); render();
-    toast(`Opened ${file.name}: ${Object.keys(S.sets).length} sets, ${Object.keys(S.sessions).length} sessions`);
-  } catch(e) { setSync("err", "That file could not be read as an Excel workbook. If it came from OneDrive, make sure it finished downloading, then try again."); render(); }
+    dataChanged(); save(); setSync(S.queue.length ? "off" : "ok", ""); render();
+    if (KEPT) window.scrollTo(0, 0);
+    toast(`Opened ${file.name}: ${seen.size} sets, ${seenS.size} sessions${kept.length ? `. ${kept.length} more kept from this phone` : ""}`);
+  } catch(e) { console.error(e); syncSay("err", "That file could not be read as an Excel workbook, so nothing was changed. If it came from OneDrive, make sure it finished downloading, then try again."); render(); }
 }
 
 const DATE_FMT = "yyyy-mm-dd";
@@ -1759,16 +2167,18 @@ async function saveWorkbookNow(){
     try { how = await deliverFile(XL.name || "Workout Tracker.xlsx", blob); }
     catch(e) { const c = e && e.code;
       if (c === "tap") { READY = {file:e.file, out, gen}; setSync(S.queue.length ? "off" : "ok", ""); render(); toast("Workbook ready. Tap Save to Files to finish."); return; }
-      setSync(S.queue.length ? "off" : "ok", c === "declined" ? "Save cancelled. Nothing was lost; your sets are still on this device." : c === "rate_limited" ? "Another save prompt is open. Finish it, then save again." : "The workbook could not be saved here. Your sets are safe on this device."); render(); return; }
+      const m = c === "declined" ? "Save cancelled. Nothing was lost; your sets are still on this device." : c === "rate_limited" ? "Another save prompt is open. Finish it, then save again." : "The workbook could not be saved here. Your sets are safe on this device.";
+      if (c === "declined") { setSync(S.queue.length ? "off" : "ok", m); toast(m); } else syncSay(S.queue.length ? "off" : "ok", m);
+      render(); return; }
     await savedAs(out, gen, how);
-  } catch(e) { setSync("err", "Building the workbook failed. Your sets are safe on this device."); render(); }
+  } catch(e) { console.error(e); syncSay("err", "Building the workbook failed. Your sets are safe on this device. Try Save workbook again."); render(); }
   finally { SAVING = false; }
 }
 // Called from the banner's tap, so the share sheet opens inside that tap
 async function shareReady(){
   const r = READY; if (!r) return; READY = null; render();
   try { await navigator.share({files:[r.file]}); }
-  catch(e) { setSync(S.queue.length ? "off" : "ok", e && e.name === "AbortError" ? "Save cancelled. Nothing was lost; your sets are still on this device." : "The workbook could not be saved here. Your sets are safe on this device."); render(); return; }
+  catch(e) { const m = e && e.name === "AbortError" ? "Save cancelled. Nothing was lost; your sets are still on this device." : "The workbook could not be saved here. Your sets are safe on this device."; setSync(S.queue.length ? "off" : "ok", m); toast(m); render(); return; }
   await savedAs(r.out, r.gen, "shared");
 }
 async function savedAs(out, gen, how){
@@ -1817,27 +2227,42 @@ function stepVal(kind, key, dir){
   const eq = equip(ex.n), inc = S.settings.inc[eq] || 5;
   let cur = el.value.trim() === "" ? parseFloat(el.placeholder) : parseFloat(el.value); if (isNaN(cur)) cur = 0;
   const step = (kind === "w" || kind === "dw") ? inc : 1;
-  let nv = +(cur + dir * step).toFixed(2); if (kind !== "w" || eq !== "assist") nv = Math.max(0, nv);
-  el.value = nv;
+  let nv = +(cur + dir * step).toFixed(2); if (kind !== "w" || eq !== "assist") nv = Math.max(kind === "r" ? 1 : 0, nv);
+  el.value = nv; draftSync(key); if (el.closest(".fx-step")) fxFit(el);
 }
 document.addEventListener("click", e => wtGuard(wtWhat("tap", e), () => onTap(e)));
 function onTap(e){
   const tk = e.target.closest("[data-talk]"); if (tk) { if (talkRoute() !== "listen" || e.detail === 0) talkOpen(tk.dataset.talk); return; } // the press itself starts listening
-  const tab = e.target.closest("[data-tab]"); if (tab) { S.ui.tab = tab.dataset.tab; S.ui.editing = null; save(); render(); window.scrollTo(0,0); return; }
+  const tab = e.target.closest("[data-tab]"); if (tab) { draftAll(); S.ui.tab = tab.dataset.tab; S.ui.editing = null; save(); render(); window.scrollTo(0,0); return; }
   if (e.target.closest("#syncpill")) { S.ui.tab = "settings"; render(); return; }
-  if (e.target.closest("#t-skip")) { TMR = null; tick(); return; }
-  if (e.target.closest("#t-add")) { if (TMR) { TMR.end = Math.max(TMR.end, Date.now()) + 15000; TMR.beeped = false; tick(); } return; }
-  const dc = e.target.closest("[data-day]"); if (dc) { S.ui.day = +dc.dataset.day; S.ui.editing = null; render(); return; }
+  if (e.target.closest("#t-skip,[data-act=t-skip]")) { TMR = null; tmrKeep(); tick(); return; }
+  if (e.target.closest("#t-add,[data-act=t-add]")) { if (TMR) { TMR.end = Math.max(TMR.end, Date.now()) + 15000; TMR.beeped = false; tmrKeep(); tick(); } return; }
+  const dc = e.target.closest("[data-day]"); if (dc) { draftAll(); S.ui.day = +dc.dataset.day; S.ui.editing = null; S.ui.fstep = null; S.ui.openEx = null; render(); return; }
   const st = e.target.closest("[data-step]"); if (st) { stepVal(st.dataset.step, st.dataset.key, +st.dataset.d); return; }
   const a = e.target.closest("[data-act]"); if (!a) return;
   const act = a.dataset.act, key = a.dataset.key;
   const day = dayOf(S.ui.day);
   if (act === "log") { unlockAudio(); const ex = day.ex.find(x => x.no === +a.dataset.ex); logSet(ex, ex.sets.find(s => s.no === +a.dataset.set)); }
-  else if (act === "fill") { const id = kStr(key), [, , exNo, setNo] = key.split("|"); const ex = day.ex.find(x => x.no === +exNo), set = ex.sets.find(s => s.no === +setNo); const sg = sugFor(ctxFor(S.ui.date, day), ex, set); const w = $("#w_" + id), r = $("#r_" + id); if (w && sg.w != null) w.value = sg.w; if (r && sg.reps != null) r.value = sg.reps; if (sg.drop) { const dw = $("#dw_" + id); if (dw) dw.value = sg.drop.w; } }
+  else if (act === "fill") { const id = kStr(key), [, , exNo, setNo] = key.split("|"); const ex = day.ex.find(x => x.no === +exNo), set = ex.sets.find(s => s.no === +setNo); const sg = sugFor(ctxFor(S.ui.date, day), ex, set); const w = $("#w_" + id), r = $("#r_" + id); if (w && sg.w != null) w.value = sg.w; if (r && sg.reps != null) r.value = sg.reps; if (sg.drop) { const dw = $("#dw_" + id); if (dw) dw.value = sg.drop.w; } draftSync(key); }
   else if (act === "rir") { const d = S.draft[key] = S.draft[key] || {}; d.rir = (d.rir === +a.dataset.v) ? null : +a.dataset.v; a.parentElement.querySelectorAll("[data-act=rir]").forEach(b => b.setAttribute("aria-pressed", String(d.rir === +b.dataset.v))); }
   else if (act === "edit") { S.ui.editing = key; const r = S.sets[key]; S.draft[key] = {rir: r && r.rir !== "" ? +r.rir : null}; render(); }
-  else if (act === "cancel") { S.ui.editing = null; render(); }
-  else if (act === "del") { S.ui.editing = null; deleteSet(key); toast("Set deleted"); }
+  else if (act === "cancel") { if (S.ui.editing) delete S.draft[S.ui.editing]; S.ui.editing = null; render(); }
+  else if (act === "del") { S.ui.editing = null; deleteSet(key); toast("Set deleted", "undo-del"); }
+  else if (act === "undo-del") undoDelete();
+  else if (act === "fx-logall") { unlockAudio(); fxLogAll(); }
+  else if (act === "fx-back") { draftAll(); S.ui.editing = null; S.ui.fstep = Math.max(0, fxIndex(day) - 1); render(); window.scrollTo(0, 0); }
+  else if (act === "fx-fwd") { draftAll(); S.ui.editing = null; S.ui.fstep = Math.min(daySteps(day).length, fxIndex(day) + 1); render(); window.scrollTo(0, 0); }
+  else if (act === "fx-cur") { draftAll(); S.ui.editing = null; S.ui.fstep = null; render(); window.scrollTo(0, 0); }
+  else if (act === "fx-whole") { draftAll(); S.ui.whole = true; S.ui.openEx = null; render(); const n = $(".set.upnext"); if (n) n.scrollIntoView({block:"center"}); else window.scrollTo(0, 0); }
+  else if (act === "fx-one") { draftAll(); S.ui.whole = false; S.ui.fstep = null; S.ui.editing = null; render(); window.scrollTo(0, 0); }
+  else if (act === "fx-day") { draftAll(); S.ui.dayOpen = !S.ui.dayOpen; render(); window.scrollTo(0, 0); }
+  else if (act === "openex") { draftAll(); S.ui.openEx = +a.dataset.ex; render(); }
+  else if (act === "goscore") { draftAll(); S.ui.tab = "insights"; render(); const row = a.dataset.m && document.getElementById("sc-" + kStr(a.dataset.m)); if (row) { row.open = true; row.scrollIntoView({block:"start"}); window.scrollBy(0, -70); } else window.scrollTo(0, 0); }
+  else if (act === "kept-ok") { KEPT = null; render(); }
+  else if (act === "kept-drop") keptDrop();
+  else if (act === "backup") backupAll();
+  else if (act === "restore") { const f = $("#bkfile"); if (f) f.click(); }
+  else if (act === "reload") location.reload();
   else if (act === "form") { if (S.demo) return; const s = ensureSession(S.ui.date, day); const n = +a.dataset.ex; s.forms = (s.forms || []).includes(n) ? s.forms.filter(x => x !== n) : [...(s.forms || []), n]; enqueue("session", s.sid); save(); a.setAttribute("aria-pressed", String(s.forms.includes(n))); flush(); }
   else if (act === "finish") { if (S.demo) return; const s = ensureSession(S.ui.date, day); s.notes = ($("#notes") || {}).value || s.notes; s.finished = new Date().toISOString(); s.readiness = ctxFor(S.ui.date, day).readiness.ratio || s.readiness; enqueue("session", s.sid); save(); TMR = null; tick(); render(); toast(S.queue.length ? "Session finished. Tap Save workbook to update Excel." : "Session finished"); }
   else if (act === "save") saveWorkbook();
@@ -1879,20 +2304,44 @@ document.addEventListener("contextmenu", e => { if (e.target.closest("[data-talk
 document.addEventListener("change", e => wtGuard(wtWhat("change", e), () => {
   if (e.target.id === "s_voice") { S.settings.voice = e.target.checked; save(); render(); }
   if (e.target.id === "s_vroute") { S.settings.voiceRoute = e.target.value; S.settings.voiceBad = false; TK.misses = 0; save(); render(); }
-  if (e.target.id === "pickdate") { S.ui.date = e.target.value || todayISO(); S.ui.day = null; dataChanged(); render(); }
+  if (e.target.id === "pickdate") { S.ui.date = e.target.value || todayISO(); S.ui.dateAuto = S.ui.date === todayISO(); S.ui.day = null; S.ui.fstep = null; S.ui.editing = null; S.draft = {}; dataChanged(); render(); }
+  if (e.target.id === "s_resttimer") { S.settings.restTimer = e.target.checked; if (!e.target.checked) { TMR = null; tmrKeep(); } save(); render(); toast(e.target.checked ? "Rest timer on. It starts after each logged set." : "Rest timer off."); }
+  if (e.target.id === "s_view") { S.settings.trainView = e.target.value === "list" ? "list" : "focus"; S.ui.whole = false; save(); render(); }
+  if (e.target.id === "s_text") { S.settings.textSize = +e.target.value || 1; save(); applyText(); render(); }
+  if (e.target.id === "bkfile" && e.target.files && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ""; return restoreFile(f); }
   if (e.target.id === "pickex") { S.ui.ex = e.target.value; save(); render(); }
   if (e.target.id === "notes" && !S.demo) { const day = dayOf(S.ui.day); const s = ensureSession(S.ui.date, day); s.notes = e.target.value; enqueue("session", s.sid); save(); flush(); }
 }));
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "tk-text") { e.preventDefault(); const v = e.target.value.trim(); if (v) talkHeard([v]); return; } if (e.key === "Enter" && e.target.matches(".stepper input")) { const btn = e.target.closest(".set").querySelector("[data-act=log]"); if (btn) btn.click(); } });
 
+// typed numbers are kept as they are typed; tapping a filled box selects it so typing replaces it
+document.addEventListener("input", e => { const s = e.target.closest && e.target.closest("[data-setkey]"); if (s && e.target.matches("input")) { draftSync(s.dataset.setkey); if (e.target.closest(".fx-step")) fxFit(e.target); } });
+document.addEventListener("focusin", e => { const t = e.target; if (t.matches && t.matches(".stepper input,.fx-step input") && !t.disabled) setTimeout(() => { try { t.select(); } catch(err) {} }, 0); });
+// back from the background: today's date, the screen kept awake again, the timer brought up to date
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { HID = Date.now(); return; }
+  if (HID && Date.now() - HID > 3600e3) S.ui.dateAuto = true;
+  if (WANT_WAKE) wake();
+  tick();
+});
+window.addEventListener("pageshow", () => tick());
+function applyText(){ try { const z = +S.settings.textSize || 1; document.body.style.zoom = z === 1 ? "" : String(z); document.body.classList.toggle("big", z >= 1.2); } catch(e) {} }
+
 // ---------- boot ----------
-load(); render();
+load(); applyText();
+try { const t = JSON.parse(localStorage.getItem(TMR_KEY) || "null"); if (t && t.end && Date.now() - t.end < 300e3) TMR = t; } catch(e) {}
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch(e) {} // ask the phone not to clear the app's storage in a clean-up
+render();
 (async () => { const w = await IDB.get("wb"); if (w && w.buf) { XL.buf = w.buf; XL.name = w.name || XL.name; XL.openedAt = w.openedAt || ""; XL.savedAt = w.savedAt || ""; } setSync(S.queue.length ? "off" : (XL.buf ? "ok" : "local")); if (S.ui.tab === "settings" || S.ui.tab === "train") render(); })();
 document.addEventListener("change", e => { if (e.target.id === "xlfile" && e.target.files && e.target.files[0]) { openWorkbook(e.target.files[0]); e.target.value = ""; } });
 document.addEventListener("dragover", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
 document.addEventListener("drop", e => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f && /\.xlsx$/i.test(f.name)) { e.preventDefault(); openWorkbook(f); } });
 // Opened from the web link, sw.js beside the page keeps a copy so the Home Screen app opens with no signal.
 // Opened as a file there is no sw.js and nothing to register.
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  // sw.js says when the background fetch brought a newer version; the app never reloads by itself
+  navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "workouts-update") wtBar(`<div class="tbt"><b>A new version is ready.</b> Reload when you are between sets. Your sets stay as they are.</div><div class="tbb"><button class="ghost" type="button" data-act="reload">Reload now</button></div>`, "slow"); });
+}
 
 </script>
