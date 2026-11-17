@@ -319,6 +319,10 @@ button{touch-action:manipulation}
 .setmic{width:44px;height:44px}
 .ghost{min-height:40px}
 .dchip span{white-space:normal;max-width:96px;line-height:1.2}
+/* 1.7: day buttons big enough for a thumb */
+.dchip{min-width:84px;min-height:64px;padding:10px 12px;gap:3px}
+.dchip b{font-size:20px}
+.dchip span{font-size:13px;max-width:110px}
 .timer button{min-height:44px;padding:6px 12px;font-size:15px}
 .toast .ghost{color:inherit;border-color:currentColor;margin-left:8px;min-height:32px;padding:2px 10px}
 .badge.flat{color:var(--warn);border:1px solid var(--warn)} .badge.new{color:var(--muted);border:1px solid var(--line)}
@@ -382,6 +386,18 @@ button{touch-action:manipulation}
 .fx-nav button{min-height:52px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font-size:16px;font-weight:700;color:var(--fg)}
 .fx-nav button:disabled{opacity:.4}
 .fx-next{font-size:16px;color:var(--muted);text-align:center}
+/* 1.7: do later, skip today, and the exercise list */
+.fx-strip .g.later{outline:2px dashed var(--muted);outline-offset:2px;border-radius:3px}
+.fx-strip .g.skip{opacity:.25}
+.fx-exs{display:flex;flex-direction:column;gap:6px}
+.fx-exr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.fx-exr .go{min-height:56px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);text-align:left;padding:8px 12px;color:var(--fg);display:flex;flex-direction:column;gap:2px}
+.fx-exr .go b{font-size:17px;font-weight:700;line-height:1.2}
+.fx-exr .go span{font-size:14px;color:var(--muted);font-weight:600}
+.fx-exr.cur .go{border:2px solid var(--accent)}
+.fx-exr.done .go b{color:var(--good)}
+.fx-exr.skip .go b{color:var(--muted);text-decoration:line-through}
+.fx-exr .sk{min-height:56px;min-width:96px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface2);font-size:15px;font-weight:700;color:var(--fg)}
 .fx-dbtn{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--accent);white-space:nowrap}
 .fx-pos{align-items:center}
 .fx-where{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--muted);font-weight:600;line-height:1.3;margin-top:-6px}
@@ -782,9 +798,10 @@ const LEGEND = [
   ["K","Working Set","Anything white without a color is a standard working set. Leave about 1 rep in reserve."],
   ["B","Back-off Set","The working set after an endless set. About 10-15% lighter, stay in the rep range."]
 ];
-const APP_VERSION = "1.6";
+const APP_VERSION = "1.7";
 const APP_RELEASED = "November 2026";
 const WHATS_NEW = [
+  ["1.7: your order, not the sheet's", "On the one-set screen, Do later moves an exercise to the end of today when its machine is taken; it comes back once the rest are done. Skip today takes an exercise out of today, such as the abs on an ab day, and the day counts as done without it. Exercises lists the whole day: tap one to do it now, or skip or bring back any of them. A superset moves as one. These choices are for that day on this phone only; your program and workbook do not change. The day buttons under D1 are bigger."],
   ["1.6: keep it, use it, see it", "Train now shows one set at a time in large type, with where you are in the workout across the top, thumb-size plus and minus, and the rest timer in the same card. A superset shows both exercises of the round on one screen, with Log both and rest. Whole day brings the list back, and Settings has the view and a text size. The rest timer now starts switched off; turn it on in Settings, Train screen, when you train alone and want the countdown. Insights has a body part scorecard: growing, holding or slipping over the last 10 workouts, with the numbers behind it and one suggestion. Your history is safer: connecting a workbook that is behind this phone keeps the phone's sets and says so, the date moves to today when you come back to the app, numbers you typed stay put, save and connect problems show on the phone, and Settings can make a backup file of everything. When a newer version arrives the app says so."],
   ["1.5: when something goes wrong, the app says so", "If something in the app goes wrong, it now tells you in plain words instead of going quiet. A tap that fails part way puts your sets back as they were, and a screen that cannot be shown offers Go to Train. Each problem comes with a short report: Copy report, or Email report to send it to John. It holds the app version, phone and error, never set values or notes, and the last 10 are kept in Settings, Recent problems. Connecting or saving a workbook that hangs, such as a OneDrive file that is not on the phone yet, now says what to try."],
   ["1.4: press to talk", "Log sets by voice from Train. Hold Press to talk and speak, or tap it and speak, then check the card and tap Log set. It aims at the set marked Up next, and every open set has its own mic. If a phone can't listen that way, the app says why and moves you to the keyboard mic. Turn it off, or pick how it listens, in Settings under Voice logging. The voice test is now optional and there is no need to run it first."],
@@ -804,7 +821,8 @@ const S = {
   settings:{start:"", weeks:12, unit:"lb", inc:{barbell:5, dumbbell:5, machine:10, cable:5, smith:5, assist:5}, deloadUntil:"", restScale:1, voice:true, voiceRoute:"auto", voiceBad:false, trainView:"focus", textSize:1, restTimer:false},
   program:null, programSrc:"embedded",
   ui:{tab:"train", day:null, date:todayISO(), dateAuto:true, ex:null, editing:null, fstep:null, whole:false, dayOpen:false, openEx:null},
-  draft:{}, sync:{state:"local", msg:"", last:0}, demo:false, demoSets:null
+  draft:{}, sync:{state:"local", msg:"", last:0}, demo:false, demoSets:null,
+  plan:{} // per day: exercises done first, later or skipped; this phone only, never in the workbook
 };
 function load(){
   try {
@@ -815,12 +833,14 @@ function load(){
     if (j.settings) S.settings = Object.assign(S.settings, j.settings, {inc:Object.assign(S.settings.inc, j.settings.inc || {})});
     if (j.program) { S.program = j.program; S.programSrc = "sheet"; }
     if (j.ui) { S.ui.tab = j.ui.tab || "train"; S.ui.ex = j.ui.ex || null; }
+    // a day's order only matters for a week or so
+    if (j.plan && typeof j.plan === "object") { const keep = addDays(todayISO(), -7); Object.keys(j.plan).forEach(k => { if (k.slice(0, 10) >= keep) S.plan[k] = j.plan[k]; }); }
   } catch(e) {}
 }
 // A phone that will not take the write says so once, instead of losing the change on the next reload
 let STORE_BAD = false;
 function save(){
-  try { localStorage.setItem(LS, JSON.stringify({sets:S.sets, sessions:S.sessions, queue:S.queue, settings:S.settings, program:S.programSrc === "sheet" ? S.program : null, ui:{tab:S.ui.tab, ex:S.ui.ex}})); STORE_BAD = false; return true; }
+  try { localStorage.setItem(LS, JSON.stringify({sets:S.sets, sessions:S.sessions, queue:S.queue, settings:S.settings, program:S.programSrc === "sheet" ? S.program : null, ui:{tab:S.ui.tab, ex:S.ui.ex}, plan:S.plan})); STORE_BAD = false; return true; }
   catch(e) {
     if (!STORE_BAD) { STORE_BAD = true; try { wtBar(`<div class="tbt"><b>This phone could not store the last change.</b> Its storage for the app is full or switched off. What you see stays until the app closes, so tap Save workbook now to keep it.</div><div class="tbb"><button class="ghost" type="button" data-act="save">Save workbook</button></div>`, "slow"); } catch(e2) {} }
     return false;
@@ -965,6 +985,7 @@ function logSet(ex, set){
     w: w === "" ? "" : +w, reps:+reps, rir: d.rir == null ? "" : d.rir, dw: set.t === "D" && dr !== "" ? (+dw || "") : "", dr: set.t === "D" && dr !== "" ? +dr : "",
     unit:S.settings.unit, status:"ok", note: part ? `+${part} partials` : "", row: prev ? prev.row : undefined, sw: prev ? prev.sw : sg.w, sr: prev ? prev.sr : sg.reps};
   S.sets[key] = rec; enqueue("set", key); S.ui.editing = null; S.ui.fstep = null; delete S.draft[key];
+  if (dayPlan(date, day.day).skip.includes(ex.no)) planMove(day, ex.no, "back", date); // logging a skipped exercise brings it back
   dataChanged(); save();
   const pr = isPR(rec);
   startRest(ex, set, day);
@@ -1013,7 +1034,7 @@ function startRest(ex, set, day){
     if (open.length) { TMR = null; tmrKeep(); tick(); if (!fxOn()) toast(`Superset: straight on to ${open[0].n}, set ${set.no}`); return; }
     secs = Math.max(90, secs); next = group[0] && group[0].sets[set.no] ? `Then ${group[0].n}, set ${set.no + 1}` : "Superset done";
   }
-  if (!next) { const ns = ex.sets[set.no]; if (ns) next = `Next: set ${ns.no}, ${TYPES[ns.t].name} ${ns.target}`; else if (day.ex[idx+1]) next = `Next: ${day.ex[idx+1].n}`; else next = "Last set of the day"; }
+  if (!next) { const ns = ex.sets[set.no], nx = upNext(day, S.ui.date); if (ns && !recAt(keyOf(S.ui.date, day.day, ex.no, ns.no))) next = `Next: set ${ns.no}, ${TYPES[ns.t].name} ${ns.target}`; else if (nx) next = `Next: ${nx.ex.n}`; else next = "Last set of the day"; }
   if (set.t === "W") secs = Math.min(secs, 60);
   TMR = {end:Date.now() + secs*1000, label, next, total:secs, beeped:false};
   tmrKeep();
@@ -1147,7 +1168,7 @@ function viewTrain(){
 function trainTail(day, date, sess){
   let h = "";
   const done = day.ex.reduce((a,e) => a + e.sets.filter(s => recAt(keyOf(date, day.day, e.no, s.no))).length, 0);
-  const tot = day.ex.reduce((a,e) => a + e.sets.length, 0);
+  const tot = setOrder(day).length; // sets of exercises skipped today do not count
   const vol = allSets().filter(r => r.date === date && r.day === day.day).reduce((a,x) => a + (x.w > 0 ? x.w*x.reps : 0) + (x.dw > 0 ? x.dw*(x.dr||0) : 0), 0);
   h += `<section class="section"><h2>Session notes</h2>
     <textarea id="notes" placeholder="How did it feel? Pumps, joints, sleep, anything to remember next time.">${esc(sess ? sess.notes : "")}</textarea>
@@ -1216,12 +1237,40 @@ function setRow(ex, set, ctx){
 
 // ---------- TRAIN, one set at a time (1.6) ----------
 // The day as steps: a single set, or one round of a superset (every exercise of the group at that set number)
-function daySteps(day){
+// Today's order. An exercise (a superset moves as one) can be done first, left for later when its
+// machine is taken, or skipped today. Kept per date and day on this phone; the program never changes.
+const planKey = (date, day) => `${date}|${day}`;
+function dayPlan(date, day){ const p = S.plan[planKey(date, day)] || {}; return {first:p.first || [], later:p.later || [], skip:p.skip || []}; }
+function exUnits(day){
   const out = [], seen = new Set();
-  day.ex.forEach(e => {
-    if (seen.has(e.no)) return;
-    const g = e.ss ? day.ex.filter(x => x.ss === e.ss) : [e];
-    g.forEach(x => seen.add(x.no));
+  day.ex.forEach(e => { if (seen.has(e.no)) return; const g = e.ss ? day.ex.filter(x => x.ss === e.ss) : [e]; g.forEach(x => seen.add(x.no)); out.push(g); });
+  return out;
+}
+function dayUnits(day, date = S.ui.date){
+  const p = dayPlan(date, day.day), units = exUnits(day);
+  const at = (list, g) => Math.max(...g.map(x => list.indexOf(x.no)));
+  const skip = units.filter(g => at(p.skip, g) >= 0), live = units.filter(g => at(p.skip, g) < 0);
+  const first = live.filter(g => at(p.first, g) >= 0).sort((a, b) => at(p.first, a) - at(p.first, b));
+  const later = live.filter(g => at(p.first, g) < 0 && at(p.later, g) >= 0).sort((a, b) => at(p.later, a) - at(p.later, b));
+  const rest = live.filter(g => at(p.first, g) < 0 && at(p.later, g) < 0);
+  return {units:[...first, ...rest, ...later], later, skip};
+}
+// how: "first" (do it now), "later", "skip", "back" (undo later or skip)
+function planMove(day, exNo, how, date = S.ui.date){
+  const g = (exUnits(day).find(u => u.some(x => x.no === exNo)) || []).map(x => x.no), p = dayPlan(date, day.day);
+  const out = list => list.filter(n => !g.includes(n));
+  const n = {first:out(p.first), later:out(p.later), skip:out(p.skip)};
+  if (how === "first") n.first = [...g, ...n.first];
+  if (how === "later") n.later = [...n.later, ...g];
+  if (how === "skip") n.skip = [...n.skip, ...g];
+  const k = planKey(date, day.day);
+  if (n.first.length || n.later.length || n.skip.length) S.plan[k] = n; else delete S.plan[k];
+  save();
+}
+function daySteps(day){
+  const out = [];
+  dayUnits(day).units.forEach(g => {
+    const e = g[0];
     const n = Math.max(...g.map(x => x.sets.length));
     for (let i = 0; i < n; i++) { const items = g.filter(x => x.sets[i]).map(x => ({ex:x, set:x.sets[i]})); out.push(g.length > 1 && items.length > 1 ? {ss:e.ss, round:i + 1, rounds:n, items} : {items}); }
   });
@@ -1250,13 +1299,15 @@ function viewFocus(day, date, ctx, sess, head, bn){
   let h = (S.ui.dayOpen ? head : "") + `<div class="fx"${S.ui.dayOpen ? ' style="margin-top:12px"' : ""}>`;
   const cur = step ? (step.items.find(x => !isDone(x)) || step.items[0]) : null;
   const pos = cur ? order.findIndex(x => x.ex.no === cur.ex.no && x.set.no === cur.set.no) + 1 : tot;
-  const exIdx = cur ? day.ex.findIndex(e => e.no === cur.ex.no) + 1 : day.ex.length;
+  const du = dayUnits(day, date), exOrder = du.units.flat(), skipped = du.skip.flat(), laterNos = new Set(du.later.flat().map(e => e.no)), skipNos = new Set(skipped.map(e => e.no));
+  const exIdx = cur ? exOrder.findIndex(e => e.no === cur.ex.no) + 1 : exOrder.length;
   h += `<div class="fx-pos"><b>${!step ? "All sets logged" : step.ss ? `Superset ${esc(step.ss)} · round ${step.round} of ${step.rounds}` : `Set ${pos} of ${tot}`}</b></div>
-    <div class="fx-where"><button type="button" class="fx-dbtn" data-act="fx-day" aria-expanded="${!!S.ui.dayOpen}" aria-label="Day ${day.day}. Change the day or date">D${day.day} ${S.ui.dayOpen ? "&#9650;" : "&#9660;"}</button><span>${esc(day.name)}${isDeload(date) ? " · Deload" : ""}${date !== todayISO() ? " · " + esc(fmtDate(date)) : ""} · ${step && step.ss ? `set ${pos} of ${tot} · ` : ""}exercise ${exIdx} of ${day.ex.length} · ${done} done</span></div>`;
+    <div class="fx-where"><button type="button" class="fx-dbtn" data-act="fx-day" aria-expanded="${!!S.ui.dayOpen}" aria-label="Day ${day.day}. Change the day or date">D${day.day} ${S.ui.dayOpen ? "&#9650;" : "&#9660;"}</button><span>${esc(day.name)}${isDeload(date) ? " · Deload" : ""}${date !== todayISO() ? " · " + esc(fmtDate(date)) : ""} · ${step && step.ss ? `set ${pos} of ${tot} · ` : ""}exercise ${exIdx} of ${exOrder.length} · ${done} done${skipped.length ? ` · ${skipped.length} skipped` : ""}</span></div>`;
+  if (S.ui.exList) h += exListHTML(day, date, cur, isDone, du);
   const now = new Set(step ? step.items.map(x => x.ex.no + "|" + x.set.no) : []);
-  h += `<div class="fx-strip" role="img" aria-label="${done} of ${tot} sets done">${day.ex.map(e => `<div class="g${e.ss ? " ss" : ""}" style="flex-grow:${e.sets.length}">${e.sets.map(s => `<i class="${recAt(keyOf(date, day.day, e.no, s.no)) ? "done" : now.has(e.no + "|" + s.no) ? "now" : ""}"></i>`).join("")}</div>`).join("")}</div>`;
+  h += `<div class="fx-strip" role="img" aria-label="${done} of ${tot} sets done">${day.ex.map(e => `<div class="g${e.ss ? " ss" : ""}${skipNos.has(e.no) ? " skip" : laterNos.has(e.no) ? " later" : ""}" style="flex-grow:${e.sets.length}">${e.sets.map(s => `<i class="${recAt(keyOf(date, day.day, e.no, s.no)) ? "done" : now.has(e.no + "|" + s.no) ? "now" : ""}"></i>`).join("")}</div>`).join("")}</div>`;
   h += `<div class="fx-timer" id="fx-timer" hidden><div class="t" id="fx-t"></div><button type="button" data-act="t-add">+15s</button><button type="button" data-act="t-skip">Done</button><div class="l" id="fx-l"></div></div>`;
-  if (!step) h += `<div class="fx-card"><div class="fx-name">Day done</div><div class="fx-last">All ${tot} sets are logged. Add your notes below, then Finish session and Save workbook.</div></div>`;
+  if (!step) h += `<div class="fx-card"><div class="fx-name">Day done</div><div class="fx-last">${tot ? `All ${tot} sets are logged` : "Nothing is left to do today"}${skipped.length ? `, with ${skipped.map(e => esc(e.n)).join(", ")} skipped today` : ""}. Add your notes below, then Finish session and Save workbook.</div></div>`;
   else {
     const open = step.items.filter(x => !isDone(x));
     h += `<div class="fx-card${step.ss ? " ssc" : ""}">${step.items.map((x, i) => fxSet(x.ex, x.set, ctx, step, i)).join(step.ss ? `<div class="fx-then">Straight on, no rest</div>` : "")}
@@ -1264,8 +1315,44 @@ function viewFocus(day, date, ctx, sess, head, bn){
   }
   const nxt = steps[si + 1];
   h += `<div class="fx-next">${S.ui.fstep != null && si !== (auto < 0 ? steps.length : auto) ? `<button type="button" class="ghost" data-act="fx-cur">Go to the current set</button>` : esc(!step ? "" : nxt ? `Next: ${nxt.ss ? `Superset ${nxt.ss}, round ${nxt.round}` : `${nxt.items[0].ex.n}, set ${nxt.items[0].set.no}`}` : "Last one of the day")}</div>
+    <div class="fx-nav"><button type="button" data-act="fx-later" data-ex="${cur ? cur.ex.no : ""}" ${cur && !isDone(cur) ? "" : "disabled"}>Do later</button><button type="button" data-act="fx-skip" data-ex="${cur ? cur.ex.no : ""}" ${cur && !isDone(cur) ? "" : "disabled"}>Skip today</button><button type="button" data-act="fx-list" aria-expanded="${!!S.ui.exList}">Exercises ${S.ui.exList ? "&#9650;" : "&#9660;"}</button></div>
     <div class="fx-nav"><button type="button" data-act="fx-back" ${si <= 0 ? "disabled" : ""}>&larr; Back</button><button type="button" data-act="fx-fwd" ${si >= steps.length ? "disabled" : ""}>Forward &rarr;</button><button type="button" data-act="fx-whole">Whole day</button></div>${bn}</div>`;
   return h;
+}
+let PLAN_UNDO = null;
+function planTap(act, day, exNo){
+  const ex = day && day.ex.find(e => e.no === exNo); if (!ex || day.rest) return;
+  draftAll(); S.ui.editing = null;
+  const date = S.ui.date, k = planKey(date, day.day), name = ex.ss ? `Superset ${ex.ss}` : ex.n;
+  const openIn = nos => setOrder(day).some(x => nos(x.ex.no) && !recAt(keyOf(date, day.day, x.ex.no, x.set.no)));
+  const mates = n => n === exNo || (ex.ss && day.ex.some(e => e.no === n && e.ss === ex.ss));
+  const before = {k, p:S.plan[k] ? JSON.parse(JSON.stringify(S.plan[k])) : null};
+  if (act !== "fx-go") PLAN_UNDO = before; // Undo puts back what the last later, skip or bring back changed
+  if (act === "fx-later") {
+    if (!openIn(n => !mates(n))) { PLAN_UNDO = null; toast(`Nothing else is left today, so ${name} stays next.`); return; }
+    planMove(day, exNo, "later", date); S.ui.fstep = null; render(); window.scrollTo(0, 0);
+    toast(`${name} moved to the end. It comes back when the rest are done.`, "fx-undoplan");
+  } else if (act === "fx-skip") {
+    planMove(day, exNo, "skip", date); S.ui.fstep = null; render(); if (!S.ui.exList) window.scrollTo(0, 0);
+    toast(`Skipped ${name} today.`, "fx-undoplan");
+  } else if (act === "fx-back-in") {
+    planMove(day, exNo, "back", date); S.ui.fstep = null; render();
+    toast(`${name} is back in today's list.`, "fx-undoplan");
+  } else {
+    // a finished exercise opens to look at or edit; anything else becomes the one you are doing now
+    if (openIn(mates)) { planMove(day, exNo, "first", date); S.ui.fstep = null; }
+    else { const i = daySteps(day).findIndex(s => s.items.some(x => x.ex.no === exNo)); S.ui.fstep = i < 0 ? null : i; }
+    S.ui.exList = false; render(); window.scrollTo(0, 0);
+  }
+}
+// Every exercise of the day in today's order, then the skipped ones: tap a name to do it now
+function exListHTML(day, date, cur, isDone, du){
+  const row = (e, skip) => {
+    const n = e.sets.filter(s => isDone({ex:e, set:s})).length, all = n === e.sets.length, later = du.later.flat().some(x => x.no === e.no);
+    const st = skip ? "Skipped today" : all ? "Done" : `${n ? `${n} of ${e.sets.length} sets` : `${e.sets.length} sets`}${later ? " · later" : ""}${e.ss ? ` · superset ${esc(e.ss)}` : ""}`;
+    return `<div class="fx-exr${cur && cur.ex.no === e.no ? " cur" : ""}${all && !skip ? " done" : ""}${skip ? " skip" : ""}"><button type="button" class="go" data-act="fx-go" data-ex="${e.no}"><b>${esc(e.n)}</b><span>${st}</span></button>${all && !skip ? "" : `<button type="button" class="sk" data-act="${skip ? "fx-back-in" : "fx-skip"}" data-ex="${e.no}">${skip ? "Bring back" : "Skip"}</button>`}</div>`;
+  };
+  return `<div class="fx-exs" role="list" aria-label="Exercises today">${du.units.flat().map(e => row(e, false)).join("")}${du.skip.flat().map(e => row(e, true)).join("")}</div>`;
 }
 function fxSet(ex, set, ctx, step, i){
   const key = keyOf(ctx.date, ctx.day.day, ex.no, set.no), id = kStr(key), rec = recAt(key), pair = !!step.ss;
@@ -1736,11 +1823,8 @@ function talkRoute(){
 }
 // Supersets go round by round, the same way the rest timer sends you
 function setOrder(day){
-  const out = [], seen = new Set();
-  day.ex.forEach(e => {
-    if (seen.has(e.no)) return;
-    const g = e.ss ? day.ex.filter(x => x.ss === e.ss) : [e];
-    g.forEach(x => seen.add(x.no));
+  const out = [];
+  dayUnits(day).units.forEach(g => {
     for (let i = 0; i < Math.max(...g.map(x => x.sets.length)); i++) g.forEach(x => { if (x.sets[i]) out.push({ex:x, set:x.sets[i]}); });
   });
   return out;
@@ -2256,6 +2340,9 @@ function onTap(e){
   else if (act === "fx-whole") { draftAll(); S.ui.whole = true; S.ui.openEx = null; render(); const n = $(".set.upnext"); if (n) n.scrollIntoView({block:"center"}); else window.scrollTo(0, 0); }
   else if (act === "fx-one") { draftAll(); S.ui.whole = false; S.ui.fstep = null; S.ui.editing = null; render(); window.scrollTo(0, 0); }
   else if (act === "fx-day") { draftAll(); S.ui.dayOpen = !S.ui.dayOpen; render(); window.scrollTo(0, 0); }
+  else if (act === "fx-list") { draftAll(); S.ui.exList = !S.ui.exList; render(); }
+  else if (act === "fx-later" || act === "fx-skip" || act === "fx-go" || act === "fx-back-in") planTap(act, day, +a.dataset.ex);
+  else if (act === "fx-undoplan") { const u = PLAN_UNDO; PLAN_UNDO = null; if (u) { if (u.p) S.plan[u.k] = u.p; else delete S.plan[u.k]; save(); S.ui.fstep = null; render(); window.scrollTo(0, 0); toast("Put back"); } }
   else if (act === "openex") { draftAll(); S.ui.openEx = +a.dataset.ex; render(); }
   else if (act === "goscore") { draftAll(); S.ui.tab = "insights"; render(); const row = a.dataset.m && document.getElementById("sc-" + kStr(a.dataset.m)); if (row) { row.open = true; row.scrollIntoView({block:"start"}); window.scrollBy(0, -70); } else window.scrollTo(0, 0); }
   else if (act === "kept-ok") { KEPT = null; render(); }
