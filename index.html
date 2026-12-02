@@ -798,9 +798,10 @@ const LEGEND = [
   ["K","Working Set","Anything white without a color is a standard working set. Leave about 1 rep in reserve."],
   ["B","Back-off Set","The working set after an endless set. About 10-15% lighter, stay in the rep range."]
 ];
-const APP_VERSION = "1.7";
-const APP_RELEASED = "November 2026";
+const APP_VERSION = "1.8";
+const APP_RELEASED = "December 2026";
 const WHATS_NEW = [
+  ["1.8: confetti for a new best", "Logging a set that beats your best estimated max on that lift now sets off a short burst of confetti along with the New best message. It is gone in about two seconds and never gets in the way of the next tap. Phones set to reduce motion get the message without the confetti."],
   ["1.7: your order, not the sheet's", "On the one-set screen, Do later moves an exercise to the end of today when its machine is taken; it comes back once the rest are done. Skip today takes an exercise out of today, such as the abs on an ab day, and the day counts as done without it. Exercises lists the whole day: tap one to do it now, or skip or bring back any of them. A superset moves as one. These choices are for that day on this phone only; your program and workbook do not change. The day buttons under D1 are bigger."],
   ["1.6: keep it, use it, see it", "Train now shows one set at a time in large type, with where you are in the workout across the top, thumb-size plus and minus, and the rest timer in the same card. A superset shows both exercises of the round on one screen, with Log both and rest. Whole day brings the list back, and Settings has the view and a text size. The rest timer now starts switched off; turn it on in Settings, Train screen, when you train alone and want the countdown. Insights has a body part scorecard: growing, holding or slipping over the last 10 workouts, with the numbers behind it and one suggestion. Your history is safer: connecting a workbook that is behind this phone keeps the phone's sets and says so, the date moves to today when you come back to the app, numbers you typed stay put, save and connect problems show on the phone, and Settings can make a backup file of everything. When a newer version arrives the app says so."],
   ["1.5: when something goes wrong, the app says so", "If something in the app goes wrong, it now tells you in plain words instead of going quiet. A tap that fails part way puts your sets back as they were, and a screen that cannot be shown offers Go to Train. Each problem comes with a short report: Copy report, or Email report to send it to John. It holds the app version, phone and error, never set values or notes, and the last 10 are kept in Settings, Recent problems. Connecting or saving a workbook that hangs, such as a OneDrive file that is not on the phone yet, now says what to try."],
@@ -991,7 +992,7 @@ function logSet(ex, set){
   startRest(ex, set, day);
   render();
   if (fxOn()) window.scrollTo(0, 0); // the next set, your place and the rest timer are at the top
-  if (pr) toast(`New best on ${ex.n}: est. max ${fmtNum(Math.round(e1(rec.w, rec.reps, rec.rir)))} ${S.settings.unit}`);
+  if (pr) { toast(`New best on ${ex.n}: est. max ${fmtNum(Math.round(e1(rec.w, rec.reps, rec.rir)))} ${S.settings.unit}`); confetti(); }
   wake();
   flush();
   return true;
@@ -1008,6 +1009,32 @@ function undoDelete(){
   const u = UNDO; UNDO = null; if (!u) return;
   S.sets[u.key] = Object.assign(u.rec, {status:"ok"}); enqueue("set", u.key);
   dataChanged(); save(); render(); flush(); toast("Set put back");
+}
+// A short burst of confetti for a new personal best. Drawn on a canvas over the page that never takes a tap,
+// and gone after about two seconds; skipped when the phone asks for less motion.
+function confetti(){
+  try {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const old = $("#confetti"); if (old) old.remove();
+    const cv = document.createElement("canvas"), dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    cv.id = "confetti"; cv.width = W * dpr; cv.height = H * dpr; cv.setAttribute("aria-hidden", "true");
+    cv.style.cssText = `position:fixed;inset:0;width:${W}px;height:${H}px;pointer-events:none;z-index:60`;
+    document.body.appendChild(cv);
+    const g = cv.getContext("2d"); g.scale(dpr, dpr);
+    const cols = ["#e0aa25", "#2fd65a", "#ff9c22", "#4a66ff", "#a35bff", "#f2403f", "#f4efe4"];
+    const ps = Array.from({length:110}, () => { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 6 + Math.random() * 9;
+      return {x:W / 2, y:H * .38, vx:Math.cos(a) * v, vy:Math.sin(a) * v, w:6 + Math.random() * 6, h:3 + Math.random() * 4, r:Math.random() * 6, vr:(Math.random() - .5) * .4, c:cols[Math.floor(Math.random() * cols.length)]}; });
+    const t0 = performance.now(), LIFE = 2000;
+    const frame = now => {
+      const t = now - t0; g.clearRect(0, 0, W, H);
+      if (t > LIFE || !cv.isConnected) { cv.remove(); return; }
+      g.globalAlpha = t > LIFE - 500 ? (LIFE - t) / 500 : 1;
+      for (const p of ps) { p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore(); }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  } catch(e) {} // a celebration never gets in the way of logging
 }
 function isPR(rec){
   const v = e1(rec.w, rec.reps, rec.rir); if (!v || rec.t === "W") return false;
